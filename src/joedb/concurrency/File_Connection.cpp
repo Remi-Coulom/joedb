@@ -22,8 +22,15 @@ namespace joedb
   int64_t until
  )
  {
-  if (content_check == Content_Check::none || from >= until)
+  if
+  (
+   content_check == Content_Check::none || from >= until ||
+   from >= server_journal.get_checkpoint()
+  )
    return;
+
+  if (from < 0 || until > server_journal.get_checkpoint())
+   this->content_mismatch();
 
   const int64_t fast_size = 1 << 11;
   const int64_t size = until - from;

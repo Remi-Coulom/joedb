@@ -769,6 +769,124 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
+ TEST(Client, local_changes_when_shared)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  for (const auto check: {Content_Check::fast, Content_Check::full})
+  {
+   for (int operation = 0; operation < 3; ++operation)
+   {
+    SCOPED_TRACE(int(check));
+    SCOPED_TRACE(operation);
+    Memory_File server_file;
+    File_Connection connection(server_file);
+    Memory_File file(Open_Mode::shared_write);
+    Writable_Journal_Client local_client(file);
+    Writable_Journal_Client client(file, connection, check);
+
+    client.transaction([](Writable_Journal &journal)
+    {
+     journal.comment("common data");
+    });
+    local_client.transaction([](Writable_Journal &journal)
+    {
+     journal.comment("local change");
+    });
+    const int64_t checkpoint = local_client.get_journal_checkpoint();
+
+    if (operation == 0)
+     EXPECT_NO_THROW(client.pull());
+    else if (operation == 1)
+     EXPECT_NO_THROW(client.transaction([](Writable_Journal &journal) {}));
+    else
+     EXPECT_NO_THROW(Client_Lock(client).unlock());
+
+    EXPECT_EQ(client.get_journal_checkpoint(), checkpoint);
+    EXPECT_NO_THROW(client.push_if_ahead());
+    EXPECT_EQ(client.get_connection_checkpoint(), checkpoint);
+    EXPECT_EQ(connection.raw_handshake(client.get_journal()), checkpoint);
+    EXPECT_TRUE(file.equal_to(server_file, Header::ssize, checkpoint));
+   }
+  }
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
+ TEST(Client, file_connection_content_check_ranges)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  for (const auto check: {Content_Check::fast, Content_Check::full})
+  {
+   for (const size_t size: {size_t(10), size_t(10000)})
+   {
+    SCOPED_TRACE(int(check));
+    SCOPED_TRACE(size);
+    Memory_File server_file;
+    Writable_Journal server_journal(server_file);
+    Memory_File client_file;
+    Writable_Journal client_journal(client_file);
+
+    for (Writable_Journal *journal: {&server_journal, &client_journal})
+    {
+     journal->comment("common data");
+     journal->soft_checkpoint();
+    }
+    const int64_t checkpoint = server_journal.get_checkpoint();
+
+    // Identical bytes beyond the server checkpoint are not committed data.
+    const std::string local_data(size, 'x');
+    server_journal.comment(local_data);
+    server_journal.flush();
+    client_journal.comment(local_data);
+    client_journal.soft_checkpoint();
+    const int64_t until = client_journal.get_checkpoint();
+
+    Pullonly_Journal_Connection connection(server_journal);
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, -1, -1
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, Header::ssize, -1
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, checkpoint - 1, checkpoint - 2
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, Header::ssize, Header::ssize
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, Header::ssize, checkpoint
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, checkpoint, until
+    ));
+    EXPECT_NO_THROW(connection.check_matching_content
+    (
+     client_journal, check, checkpoint + 1, until
+    ));
+    EXPECT_THROW(connection.check_matching_content
+    (
+     client_journal, check, Header::ssize, until
+    ), Content_Mismatch);
+
+    // Commit different data in the shared prefix: it must still conflict.
+    server_journal.skip_to_checkpoint();
+    server_journal.comment(std::string(size, 'y'));
+    server_journal.soft_checkpoint();
+    EXPECT_THROW(connection.check_matching_content
+    (
+     client_journal, check, checkpoint, until
+    ), Content_Mismatch);
+   }
+  }
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
  TEST(Client, conflict_when_shared)
  ////////////////////////////////////////////////////////////////////////////
  {
@@ -787,6 +905,13 @@ namespace joedb
     journal.comment("Hi!");
    }
   );
+
+  Memory_File remote_file;
+  Writable_Journal_Client remote_client(remote_file, connection);
+  remote_client.transaction([](Writable_Journal &journal)
+  {
+   journal.comment("Ho!");
+  });
 
   EXPECT_THROW
   (

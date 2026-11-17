@@ -959,6 +959,127 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
+ TEST(Server, hash_check_ranges)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  Test_Server server;
+  Memory_File file;
+  Test_Client client(file, server);
+  client.transaction([](const Readable &, Writable &writable)
+  {
+   writable.comment("server data");
+  });
+  const int64_t checkpoint = client.get_journal_checkpoint();
+
+  struct Range
+  {
+   int64_t from;
+   int64_t until;
+   bool accepted;
+  };
+
+  for (const char request: {'H', 'I'})
+  {
+   for (const Range range:
+   {
+    Range{-1, checkpoint, false},
+    // Empty and reversed ranges are accepted unchecked.
+    Range{-1, -1, true},
+    Range{Header::ssize, -1, true},
+    Range{checkpoint - 1, checkpoint - 2, true},
+    Range{Header::ssize, Header::ssize, true},
+    Range{Header::ssize, checkpoint + 1, false},
+    Range{Header::ssize, checkpoint, false}, // Deliberately wrong hash.
+    // Ranges starting at or beyond the checkpoint are accepted unchecked.
+    Range{checkpoint, -1, true},
+    Range{checkpoint + 1, checkpoint, true},
+    Range{checkpoint, checkpoint + 1, true},
+    Range{checkpoint + 1, checkpoint + 2, true}
+   })
+   {
+    SCOPED_TRACE(request);
+    SCOPED_TRACE(range.from);
+    SCOPED_TRACE(range.until);
+    Buffer<6> buffer;
+    buffer.index = 0;
+    buffer.write(request);
+    buffer.write(range.from);
+    buffer.write(range.until);
+    buffer.write(std::array<char, 32>{});
+    client.channel.write(buffer.data, buffer.index);
+    client.channel.read(buffer.data, 1);
+    EXPECT_EQ(buffer.data[0], range.accepted ? request : 'h');
+   }
+  }
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
+ TEST(Server, local_changes_when_shared)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  for (const bool robust: {false, true})
+  {
+   for (const auto content_check: {Content_Check::fast, Content_Check::full})
+   {
+    for (int operation = 0; operation < 3; ++operation)
+    {
+     SCOPED_TRACE(robust);
+     SCOPED_TRACE(int(content_check));
+     SCOPED_TRACE(operation);
+
+     Test_Server server;
+     Local_Connector connector(server.server.get_endpoint_path());
+     std::unique_ptr<Channel> channel;
+     std::unique_ptr<Connection> connection;
+     if (robust)
+      connection = std::make_unique<Robust_Connection>(connector, logger);
+     else
+     {
+      channel = connector.new_channel();
+      connection = std::make_unique<Server_Connection>(*channel, logger);
+     }
+
+     Memory_File file(Open_Mode::shared_write);
+     Writable_Journal_Client local_client(file);
+     Writable_Journal_Client client(file, *connection, content_check);
+
+     client.transaction([](Writable_Journal &journal)
+     {
+      journal.comment("common data");
+     });
+
+     local_client.transaction([](Writable_Journal &journal)
+     {
+      journal.comment("local change");
+     });
+     const int64_t local_checkpoint = local_client.get_journal_checkpoint();
+
+     // Each operation must accept data appended by another local client.
+     if (operation == 0)
+      EXPECT_NO_THROW(client.pull());
+     else if (operation == 1)
+      EXPECT_NO_THROW(client.transaction([](Writable_Journal &journal) {}));
+     else
+      EXPECT_NO_THROW(Client_Lock(client).unlock());
+
+     EXPECT_EQ(client.get_journal_checkpoint(), local_checkpoint);
+     EXPECT_NO_THROW(client.push_if_ahead());
+     EXPECT_EQ(client.get_connection_checkpoint(), local_checkpoint);
+
+     Memory_File remote_file;
+     Test_Client remote_client(remote_file, server);
+     remote_client.pull();
+     EXPECT_EQ(remote_client.get_journal_checkpoint(), local_checkpoint);
+     EXPECT_TRUE(client.get_journal().get_file().equal_to
+     (
+      remote_file, Header::ssize, local_checkpoint
+     ));
+    }
+   }
+  }
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
  TEST(Server, conflict_when_shared)
  ////////////////////////////////////////////////////////////////////////////
  {
@@ -994,6 +1115,14 @@ namespace joedb
     local_client.transaction([](Writable_Journal &journal)
     {
      journal.comment("local change");
+    });
+
+    // A conflict requires overlapping changes on the server as well.
+    Memory_File remote_file;
+    Test_Client remote_client(remote_file, server);
+    remote_client.transaction([](const Readable &, Writable &writable)
+    {
+     writable.comment("other change");
     });
 
     EXPECT_THROW(client.pull(), Content_Mismatch);

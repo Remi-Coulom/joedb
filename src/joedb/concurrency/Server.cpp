@@ -216,16 +216,19 @@ namespace joedb
 
   const Readonly_Journal &journal = get_server().client.get_journal();
 
-  if
-  (
-   from < 0 || until < 0 || from > until ||
-   until > journal.get_checkpoint() ||
-   hash != (buffer.data[0] == 'H' // ??? takes_time
-   ? get_fast_hash(journal.get_file(), from, until)
-   : get_full_hash(journal.get_file(), from, until))
-  )
+  if (from < until && from < journal.get_checkpoint())
   {
-   buffer.data[0] = 'h';
+   if
+   (
+    from < 0 ||
+    until > journal.get_checkpoint() ||
+    hash != (buffer.data[0] == 'H' // ??? takes_time
+    ? get_fast_hash(journal.get_file(), from, until)
+    : get_full_hash(journal.get_file(), from, until))
+   )
+   {
+    buffer.data[0] = 'h';
+   }
   }
 
   if (get_server().log_level > 2)
