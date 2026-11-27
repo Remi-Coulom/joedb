@@ -96,14 +96,17 @@ namespace joedb
 
     Tail_Exclusive_Lock lock(get_writable_journal());
 
-    connection.check_matching_content
-    (
-     get_writable_journal(),
-     content_check,
-     connection_checkpoint,
-     get_journal_checkpoint()
-    );
-
+    if (get_journal_checkpoint() > connection_checkpoint)
+    {
+     connection.check_matching_content
+     (
+      get_writable_journal(),
+      content_check,
+      connection_checkpoint,
+      get_journal_checkpoint()
+     );
+    }
+ 
     return lock;
    }
 
