@@ -8,7 +8,6 @@ include(CTest)
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
-option(BUILD_SHARED_LIBS "Build shared libraries" ${UNIX})
 option(JOEDB_BUILD_TOOLS "Build optional joedb command-line tools (joedbc is always built)" ON)
 option(JOEDB_BUILD_EXAMPLES "Build joedb examples and tutorials" ON)
 option(JOEDB_BUILD_BENCHMARKS "Build joedb benchmarks" ON)

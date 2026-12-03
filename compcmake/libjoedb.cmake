@@ -85,13 +85,21 @@ target_link_libraries(joedb_databases ${JOEDB_EXTERNAL_LIBS})
 add_library(joedb_sources OBJECT ${JOEDB_SOURCES})
 target_link_libraries(joedb_sources ${JOEDB_EXTERNAL_LIBS})
 
-add_library(joedb
+if(NOT DEFINED JOEDB_LIBRARY_TYPE)
+ if(UNIX)
+  set(JOEDB_LIBRARY_TYPE SHARED)
+ else()
+  set(JOEDB_LIBRARY_TYPE STATIC)
+ endif()
+endif()
+
+add_library(joedb ${JOEDB_LIBRARY_TYPE}
  $<TARGET_OBJECTS:joedb_sources>
  $<TARGET_OBJECTS:joedb_for_joedbc>
  $<TARGET_OBJECTS:joedb_databases>
 )
 
-if(BUILD_SHARED_LIBS)
+if(JOEDB_LIBRARY_TYPE STREQUAL "SHARED")
  set_target_properties(joedb PROPERTIES SOVERSION ${JOEDB_VERSION})
  target_uses_ipo(joedb)
 endif()
