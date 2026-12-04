@@ -11,8 +11,10 @@ namespace joedb
  {
   class File_Logger_Data
   {
-   public:
+   protected:
     std::ofstream ofs;
+
+   public:
     File_Logger_Data(beman::cstring_view file_name):
      ofs(file_name.c_str(), std::ios::out | std::ios::trunc)
     {
