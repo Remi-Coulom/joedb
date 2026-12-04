@@ -14,8 +14,8 @@ namespace joedb
     joedb::fstream ofs;
 
    public:
-    File_Logger_Data(beman::cstring_view file_name):
-     ofs(file_name.c_str(), Open_Mode::write_existing_or_create_new)
+    File_Logger_Data(const char *file_name):
+     ofs(file_name, Open_Mode::write_existing_or_create_new)
     {
      ofs.seekp(0, std::ios::end);
     }
@@ -28,7 +28,7 @@ namespace joedb
   private:
 
   public:
-   File_Logger(beman::cstring_view file_name):
+   File_Logger(const char *file_name):
     File_Logger_Data(file_name),
     Stream_Logger(ofs)
    {
