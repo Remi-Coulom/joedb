@@ -576,7 +576,8 @@ namespace joedb
   const auto missing = run(joedbi, {"--log", "none", "memory"},
    "include \"missing_include.joedbi.tmp\"\ncreate_table after_error\njson\n");
   EXPECT_EQ(missing.code, 0);
-  EXPECT_NE(missing.out.find("error opening missing_include.joedbi.tmp"), std::string::npos);
+  EXPECT_NE(missing.out.find("Exception caught:"), std::string::npos) << missing.out;
+  EXPECT_NE(missing.out.find("missing_include.joedbi.tmp"), std::string::npos);
   EXPECT_NE(missing.out.find("\"after_error\""), std::string::npos);
  }
 

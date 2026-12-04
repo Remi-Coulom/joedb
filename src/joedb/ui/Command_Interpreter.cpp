@@ -2,10 +2,10 @@
 #include "joedb/ui/diagnostics.h"
 #include "joedb/ui/type_io.h"
 #include "joedb/Signal.h"
+#include "joedb/journal/fstream.h"
 
 #include <sstream>
 #include <ctype.h>
-#include <fstream>
 
 namespace joedb
 {
@@ -91,27 +91,22 @@ General commands
   else if (command == "include") ////////////////////////////////////////////
   {
    const std::string file_name = read_string(parameters);
-   std::ifstream ifs(file_name);
+   joedb::fstream ifs(file_name, Open_Mode::read_existing);
 
-   if (ifs)
+   struct Recursion
    {
-    struct Recursion
-    {
-     int &depth;
-     Recursion(int &depth_init): depth(depth_init) {++depth;}
-     ~Recursion() {--depth;}
-    }
-    recursion(recursion_depth);
-
-    constexpr int max_recursion_depth = 42;
-
-    if (recursion_depth > max_recursion_depth)
-     throw Exception("Reached max recursion depth");
-    else
-     main_loop(ifs, out);
+    int &depth;
+    Recursion(int &depth_init): depth(depth_init) {++depth;}
+    ~Recursion() {--depth;}
    }
+   recursion(recursion_depth);
+
+   constexpr int max_recursion_depth = 42;
+
+   if (recursion_depth > max_recursion_depth)
+    throw Exception("Reached max recursion depth");
    else
-    throw Exception("error opening " + file_name);
+    main_loop(ifs, out);
   }
   else if (command == "quit") ///////////////////////////////////////////////
    return Status::quit;
