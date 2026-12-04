@@ -52,6 +52,10 @@ namespace joedb
    EXPECT_EQ(tool(arguments, in, out, err), 1);
    EXPECT_TRUE(out.str().empty());
    EXPECT_EQ(err.str().find("usage: tool"), 0);
+   if (tool == joedbi)
+   {
+    EXPECT_NE(err.str().find("  overwrite\n"), std::string::npos);
+   }
   }
  }
 

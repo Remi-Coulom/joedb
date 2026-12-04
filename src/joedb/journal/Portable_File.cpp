@@ -17,6 +17,8 @@ namespace joedb::detail
    filebuf.open(file_name, in);
   else if (mode == Open_Mode::write_existing)
    filebuf.open(file_name, in | std::ios::out);
+  else if (mode == Open_Mode::overwrite)
+   filebuf.open(file_name, in | std::ios::out | std::ios::trunc);
   else if (mode == Open_Mode::create_new)
   {
    if (filebuf.open(file_name, in))

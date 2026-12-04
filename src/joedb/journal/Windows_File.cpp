@@ -13,6 +13,7 @@ namespace joedb
   GENERIC_READ | GENERIC_WRITE,
   GENERIC_READ | GENERIC_WRITE,
   GENERIC_READ | GENERIC_WRITE,
+  GENERIC_READ | GENERIC_WRITE,
   GENERIC_READ | GENERIC_WRITE
  };
 
@@ -23,6 +24,7 @@ namespace joedb
   FILE_SHARE_READ,
   FILE_SHARE_READ,
   FILE_SHARE_READ | FILE_SHARE_WRITE,
+  FILE_SHARE_READ | FILE_SHARE_WRITE,
   FILE_SHARE_READ | FILE_SHARE_WRITE
  };
 
@@ -31,6 +33,7 @@ namespace joedb
   OPEN_EXISTING,
   OPEN_EXISTING,
   CREATE_NEW,
+  OPEN_ALWAYS,
   OPEN_ALWAYS,
   OPEN_ALWAYS,
   OPEN_ALWAYS
@@ -226,6 +229,15 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
+ void Windows_Handle::truncate(const char *file_name)
+ /////////////////////////////////////////////////////////////////////////////
+ {
+  const LARGE_INTEGER start{};
+  if (!SetFilePointerEx(file, start, nullptr, FILE_BEGIN) || !SetEndOfFile(file))
+   throw_last_error("truncating", file_name);
+ }
+
+ /////////////////////////////////////////////////////////////////////////////
  Windows_Handle::Windows_Handle(const char *file_name, const Open_Mode mode):
  /////////////////////////////////////////////////////////////////////////////
   Abstract_File(mode),
@@ -252,8 +264,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
   Windows_Handle(file_name, mode)
  {
-  if (mode == Open_Mode::write_lock)
+  if (mode == Open_Mode::write_lock || mode == Open_Mode::overwrite)
    exclusive_lock_tail();
+
+  if (mode == Open_Mode::overwrite)
+   truncate(file_name);
  }
 
  /////////////////////////////////////////////////////////////////////////////

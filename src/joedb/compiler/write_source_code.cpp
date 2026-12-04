@@ -1,6 +1,6 @@
 #include "joedb/compiler/write_source_code.h"
+#include "joedb/journal/fstream.h"
 
-#include <fstream>
 #include <filesystem>
 
 namespace joedb
@@ -12,10 +12,11 @@ namespace joedb
   const std::function<void(std::ostream &)> &write
  )
  {
-  const std::string final_file_name = dir_name + "/" + file_name;
+  const std::string full_file_name = dir_name + "/" + file_name;
   std::filesystem::create_directories(dir_name);
 
-  std::ofstream out(final_file_name, std::ios::binary | std::ios::trunc);
+  joedb::fstream out(full_file_name, Open_Mode::overwrite);
   write(out);
+  out.flush();
  }
 }

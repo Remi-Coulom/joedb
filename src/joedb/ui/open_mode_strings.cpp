@@ -9,6 +9,7 @@ namespace joedb
   "new",
   "write_or_new",
   "shared",
-  "lock"
+  "lock",
+  "overwrite"
  };
 }

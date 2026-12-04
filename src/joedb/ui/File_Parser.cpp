@@ -22,8 +22,11 @@
 
 namespace joedb
 {
- static constexpr size_t open_modes = open_mode_strings.size() -
-  (File::lockable ? 0 : 2);
+ static bool is_open_mode_available(Open_Mode mode, bool include_shared)
+ {
+  return (mode != Open_Mode::shared_write || (File::lockable && include_shared)) &&
+   (mode != Open_Mode::write_lock || File::lockable);
+ }
 
  ////////////////////////////////////////////////////////////////////////////
  void File_Parser::print_help(std::ostream &out) const
@@ -40,10 +43,10 @@ namespace joedb
    out << " [interpreted] [file] [--<open_mode>] <file_name>\n";
    out << " <open_mode> is one of:\n";
 
-   for (size_t i = 0; i < open_modes; i++)
+   for (size_t i = 0; i < open_mode_strings.size(); i++)
    {
     const Open_Mode mode = Open_Mode(i);
-    if (!include_shared && mode == Open_Mode::shared_write)
+    if (!is_open_mode_available(mode, include_shared))
      continue;
     out << "  " << open_mode_strings[i];
     if (mode == default_open_mode)
@@ -149,10 +152,10 @@ namespace joedb
 
    if (!default_only)
    {
-    for (size_t i = 0; i < open_modes; i++)
+    for (size_t i = 0; i < open_mode_strings.size(); i++)
     {
      const Open_Mode mode = Open_Mode(i);
-     if (!include_shared && mode == Open_Mode::shared_write)
+     if (!is_open_mode_available(mode, include_shared))
       continue;
      const std::string option = std::string("--") + open_mode_strings[i];
      if (arguments.peek(option))

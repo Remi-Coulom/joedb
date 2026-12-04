@@ -11,6 +11,7 @@
 #include <random>
 #include <cstdio>
 #include <cstring>
+#include <future>
 #include <thread>
 #include <chrono>
 
@@ -174,6 +175,33 @@ TEST_F(File_Test, write_locked)
 
  File locked_file("locked.tmp", Open_Mode::write_lock);
  EXPECT_ANY_THROW(File("locked.tmp", Open_Mode::write_existing));
+}
+
+/////////////////////////////////////////////////////////////////////////////
+TEST_F(File_Test, overwrite_waits_before_truncating)
+{
+ if (!File::lockable || File::has_broken_posix_locking)
+  GTEST_SKIP();
+
+ Test_Sequence sequence;
+ std::future<int64_t> overwritten_size;
+ {
+  File locked_file("existing.tmp", Open_Mode::write_lock);
+  const int64_t original_size = locked_file.get_size();
+
+  overwritten_size = std::async(std::launch::async, [&sequence]()
+  {
+   sequence.send(1);
+   File file("existing.tmp", Open_Mode::overwrite);
+   return file.get_size();
+  });
+
+  sequence.wait_for(1);
+  EXPECT_EQ(overwritten_size.wait_for(std::chrono::milliseconds(100)),
+   std::future_status::timeout);
+  EXPECT_EQ(locked_file.get_size(), original_size);
+ }
+ EXPECT_EQ(overwritten_size.get(), 0);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -378,6 +406,11 @@ TEST_F(File_Test, open_success)
   File new_file("new.tmp", Open_Mode::write_existing_or_create_new);
   EXPECT_FALSE(new_file.is_readonly());
   EXPECT_FALSE(new_file.is_shared());
+ }
+
+ {
+  File new_file("locked.tmp", Open_Mode::overwrite);
+  EXPECT_EQ(new_file.get_size(), 0);
  }
 }
 
@@ -730,6 +763,11 @@ TEST(File, portable)
  (
   joedb::Portable_File("test.joedb", joedb::Open_Mode::write_lock)
  );
+
+ {
+  Portable_File file("test.joedb", Open_Mode::overwrite);
+  EXPECT_EQ(file.get_size(), 0);
+ }
 
  std::remove("test.joedb");
 }

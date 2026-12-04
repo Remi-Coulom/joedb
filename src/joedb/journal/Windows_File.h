@@ -34,6 +34,9 @@ namespace joedb
 
    BOOL lock(Lock_Operation op, int64_t start, int64_t size);
 
+  protected:
+   void truncate(const char *file_name);
+
   public:
    Windows_Handle(const char *file_name, Open_Mode mode);
 

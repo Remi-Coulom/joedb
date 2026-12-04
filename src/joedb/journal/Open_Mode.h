@@ -12,6 +12,7 @@ namespace joedb
   write_existing_or_create_new, ///< either write_existing or create_new depending on whether the file exists
   shared_write,                 ///< like write_existing_or_create_new, but does not lock the file, and does not fail if locked
   write_lock,                   ///< like write_existing_or_create_new, but waits instead of failing if already locked
+  overwrite,                    ///< like write_lock, then truncates the file
   mode_count                    ///< number of modes
  };
 }

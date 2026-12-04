@@ -190,7 +190,8 @@ namespace joedb
   (
    mode == Open_Mode::write_existing_or_create_new ||
    mode == Open_Mode::shared_write ||
-   mode == Open_Mode::write_lock
+   mode == Open_Mode::write_lock ||
+   mode == Open_Mode::overwrite
   )
   {
    fd = ::open(file_name, O_RDWR | O_CREAT, 00644);
@@ -209,8 +210,12 @@ namespace joedb
   if (posix_fd.get_fd() < 0)
    throw_last_error("opening");
 
-  if (mode == Open_Mode::write_lock)
+  if (mode == Open_Mode::write_lock || mode == Open_Mode::overwrite)
+  {
    exclusive_lock_tail();
+   if (mode == Open_Mode::overwrite && ::ftruncate(posix_fd.get_fd(), 0) < 0)
+    throw_last_error("truncating");
+  }
   else if (
    mode == Open_Mode::write_existing ||
    mode == Open_Mode::create_new ||
