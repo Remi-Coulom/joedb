@@ -2,8 +2,7 @@
 #define joedb_File_Logger_declared
 
 #include "joedb/error/Stream_Logger.h"
-
-#include <fstream>
+#include "joedb/journal/fstream.h"
 
 namespace joedb
 {
@@ -12,12 +11,13 @@ namespace joedb
   class File_Logger_Data
   {
    protected:
-    std::ofstream ofs;
+    joedb::fstream ofs;
 
    public:
     File_Logger_Data(beman::cstring_view file_name):
-     ofs(file_name.c_str(), std::ios::out | std::ios::trunc)
+     ofs(file_name.c_str(), Open_Mode::write_existing_or_create_new)
     {
+     ofs.seekp(0, std::ios::end);
     }
   };
  }
