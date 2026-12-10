@@ -46,7 +46,7 @@ class JoedbiLexer(RegexLexer):
             (r'[a-zA-Z_]\w*', Name.Function)
         ],
         'literal': [
-            (r'\s*(?:true|false)\b', Keyword.Constant),
+            (r'\s*(?:true|false)\b', Literal),
             (r'\s*\"([^\\\"]|\\.)*\"', Literal.String),
             (r'-?\s*\d+', Number.Integer)
         ],
