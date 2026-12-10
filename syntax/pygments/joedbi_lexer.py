@@ -30,10 +30,10 @@ class JoedbiLexer(RegexLexer):
             (r'[a-zA-Z_]\w*', Name.Class)
         ],
         'table_field_type_init': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'field_type_init')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'field_type_init')
         ],
         'field_type_init': [
-            (r'[a-zA-Z_]\w*\s+', Name.Variable, 'type_init')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Variable, Whitespace), 'type_init')
         ],
         'type_init': [
             (r'references\s+[a-zA-Z_]\w*', Keyword.Type, 'init'),
@@ -54,13 +54,13 @@ class JoedbiLexer(RegexLexer):
             (r"\d+", Number.Integer)
         ],
         'table_literal': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'literal')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'literal')
         ],
         'table_integer_integer': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'integer_integer')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'integer_integer')
         ],
         'table_integer_field_literal': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'integer_field_literal')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'integer_field_literal')
         ],
         'integer_field_literal': [
             (r"\d+\s+", Number.Integer, 'field_literal')
@@ -69,10 +69,10 @@ class JoedbiLexer(RegexLexer):
             (r"\d+\s+", Number.Integer, 'integer')
         ],
         'field_literal': [
-            (r'[a-zA-Z_]\w*\s+', Name.Variable, 'literal')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Variable, Whitespace), 'literal')
         ],
         'table_integer': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'integer')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'integer')
         ],
         'timestamp': [
             (r'[a-zA-Z0-9\ \-\:]+', Literal.String)

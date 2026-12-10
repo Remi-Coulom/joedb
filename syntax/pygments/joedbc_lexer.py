@@ -23,10 +23,10 @@ class JoedbcLexer(RegexLexer):
             (r'::', Operator, 'namespace')
         ],
         'index_table_fields': [
-            (r'[a-zA-Z_]\w*\s+', Name.Variable, 'table_fields')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Variable, Whitespace), 'table_fields')
         ],
         'table_fields': [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'fields')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'fields')
         ],
         'fields': [
             (r'[a-zA-Z_]\w*', Name.Variable, 'fields_continuation')
@@ -35,7 +35,7 @@ class JoedbcLexer(RegexLexer):
             (r',', Operator, 'fields')
         ],
         'table_bool' : [
-            (r'[a-zA-Z_]\w*\s+', Name.Class, 'bool')
+            (r'([a-zA-Z_]\w*)(\s+)', bygroups(Name.Class, Whitespace), 'bool')
         ],
         'bool' : [
             (r'true|false', Literal)
