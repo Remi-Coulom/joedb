@@ -13,7 +13,7 @@ class JoedbiLexer(RegexLexer):
             (r'custom\s+', Keyword, 'custom'),
             (r'comment\s+', Keyword, 'literal'),
             (r'include\s+', Keyword, 'literal'),
-            (r'append_into\s+', Keyword, 'table_literal'),
+            (r'append_into\s+', Keyword, 'table'),
             (r'insert_into\s+', Keyword, 'table_literal'),
             (r'delete_from\s+', Keyword, 'table_integer'),
             (r'insert_vector\s+', Keyword, 'table_integer_integer'),
