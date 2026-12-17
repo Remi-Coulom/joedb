@@ -2,9 +2,8 @@
  <style>
   .background
   {
-   fill:#f8f8f8;
-   stroke-width:1;
-   stroke:#a0a0a0;
+   fill:#808080;
+   fill-opacity:0.125;
   }
   .code-block
   {
