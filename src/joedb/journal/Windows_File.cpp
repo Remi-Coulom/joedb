@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <memory>
 
 namespace joedb
 {
@@ -55,24 +56,29 @@ namespace joedb
  )
  {
   const DWORD last_error = GetLastError();
-  LPVOID buffer;
+  char *buffer = nullptr;
 
-  FormatMessage
+  const DWORD length = FormatMessageA
   (
    FORMAT_MESSAGE_ALLOCATE_BUFFER |
-   FORMAT_MESSAGE_FROM_SYSTEM,
+   FORMAT_MESSAGE_FROM_SYSTEM |
+   FORMAT_MESSAGE_IGNORE_INSERTS,
    NULL,
    last_error,
    MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-   (LPTSTR)&buffer,
+   reinterpret_cast<LPSTR>(&buffer),
    0,
    NULL
   );
 
-  std::string error((const char *)buffer);
-  LocalFree(buffer);
-  while (!error.empty() && std::isspace(error.back()))
+  const std::unique_ptr<char, decltype(&LocalFree)> message(buffer, LocalFree);
+  std::string error;
+  if (length)
+   error.assign(message.get(), length);
+  while (!error.empty() && std::isspace(static_cast<unsigned char>(error.back())))
    error.pop_back();
+  if (error.empty())
+   error = "Windows error " + std::to_string(last_error);
 
   throw Exception
   (
