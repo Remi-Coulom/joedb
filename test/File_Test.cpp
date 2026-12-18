@@ -1,5 +1,6 @@
 #include "joedb/journal/File.h"
 #include "joedb/journal/Memory_File.h"
+#include "joedb/journal/Readonly_Memory_File.h"
 #include "joedb/journal/Portable_File.h"
 #include "joedb/journal/File_Buffer.h"
 
@@ -14,6 +15,7 @@
 #include <future>
 #include <thread>
 #include <chrono>
+#include <stdexcept>
 
 using namespace joedb;
 
@@ -29,6 +31,24 @@ TEST(File, truncated_source_copy_and_comparison)
  EXPECT_THROW(source.equal_to(destination, 0, 4), Exception);
  EXPECT_FALSE(destination.equal_to(source, 0, 6));
  EXPECT_EQ(destination.get_data(), "abcdef");
+}
+
+TEST(File, memory_file_ranges)
+{
+ Memory_File file;
+ file.get_data() = "abc";
+#if !defined(NDEBUG) || defined(JOEDB_FUZZING)
+ EXPECT_THROW(file.pwrite("x", 1, -1), Assertion_Failure);
+#endif
+ const auto max_size = int64_t(file.get_data().max_size());
+ EXPECT_THROW(file.pwrite("x", 1, max_size), std::length_error);
+ EXPECT_EQ(file.get_data(), "abc");
+
+ Readonly_Memory_File readonly(file.get_data());
+ char byte = 0;
+ const int64_t offset = int64_t(1) << 32;
+ EXPECT_EQ(file.pread(&byte, 1, offset), 0);
+ EXPECT_THROW(readonly.full_pread(&byte, 1, offset), Exception);
 }
 
 TEST(File, blob_bounds)
@@ -122,6 +142,13 @@ class File_Test: public::testing::Test
 };
 
 /////////////////////////////////////////////////////////////////////////////
+TEST_F(File_Test, read_beyond_four_gibibytes)
+{
+ File file("existing.tmp", Open_Mode::read_existing);
+ char byte = 0;
+ EXPECT_EQ(file.pread(&byte, 1, int64_t(1) << 32), 0);
+}
+
 TEST_F(File_Test, open_failure)
 {
  EXPECT_ANY_THROW
@@ -178,6 +205,37 @@ TEST_F(File_Test, write_locked)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+TEST_F(File_Test, shared_write_can_open_with_existing_writer)
+{
+ if (!File::lockable || File::has_broken_posix_locking)
+  GTEST_SKIP();
+
+ File writer("existing.tmp", Open_Mode::write_existing);
+ File shared("existing.tmp", Open_Mode::shared_write);
+ EXPECT_TRUE(shared.is_shared());
+}
+
+TEST_F(File_Test, write_lock_waits_for_existing_writer)
+{
+ if (!File::lockable || File::has_broken_posix_locking)
+  GTEST_SKIP();
+
+ Test_Sequence sequence;
+ std::future<void> waiting;
+ {
+  File writer("existing.tmp", Open_Mode::write_existing);
+  waiting = std::async(std::launch::async, [&sequence]()
+  {
+   sequence.send(1);
+   File file("existing.tmp", Open_Mode::write_lock);
+  });
+  sequence.wait_for(1);
+  EXPECT_EQ(waiting.wait_for(std::chrono::milliseconds(100)),
+   std::future_status::timeout);
+ }
+ waiting.get();
+}
+
 TEST_F(File_Test, overwrite_waits_before_truncating)
 {
  if (!File::lockable || File::has_broken_posix_locking)

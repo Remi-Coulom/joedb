@@ -58,7 +58,7 @@ namespace joedb
 
   Test_File copy;
   file.copy_to(copy, 0, sizeof(uint64_t));
-  File_Buffer copy_buffer(file);
+  File_Buffer copy_buffer(copy);
 
   EXPECT_EQ(copy_buffer.read<uint64_t>(), magic);
 
@@ -289,6 +289,15 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
+ TEST(File_Buffer, async_large_range)
+ {
+  Readonly_Memory_File file("abc");
+  Async_Reader reader(file, 0, int64_t(1) << 32);
+  char byte = 0;
+  EXPECT_EQ(reader.read(&byte, 1), 1);
+  EXPECT_EQ(byte, 'a');
+ }
+
  TEST(File_Buffer, async_more_capacity)
  ////////////////////////////////////////////////////////////////////////////
  {
