@@ -5,6 +5,8 @@
 #include "joedb/error/Exception.h"
 
 #include <sys/mman.h>
+#include <cerrno>
+#include <cstring>
 
 namespace joedb
 {
@@ -22,7 +24,7 @@ namespace joedb
      size(size)
     {
      if (data == MAP_FAILED)
-      throw Exception("MAP_FAILED: " + std::string(strerror(errno)));
+      throw Exception("MAP_FAILED: " + std::string(std::strerror(errno)));
     }
 
     Memory_Mapping(const Memory_Mapping &) = delete;

@@ -4,7 +4,6 @@
 #include "joedb/journal/Abstract_File.h"
 
 #include <vector>
-#include <cstring>
 #include <string_view>
 
 namespace joedb
@@ -13,35 +12,30 @@ namespace joedb
  class Readonly_Memory_File: public Abstract_File
  {
   protected:
-   const char * data;
-   const size_t data_size;
+   const std::string_view data;
 
    //////////////////////////////////////////////////////////////////////////
    size_t pread(char *buffer, size_t size, int64_t offset) const override
    //////////////////////////////////////////////////////////////////////////
    {
-    if (size_t(offset) >= data_size)
+    if (uint64_t(offset) >= data.size())
      return 0;
-    const size_t max_size = data_size - size_t(offset);
-    const size_t n = std::min(size, max_size);
-    std::memcpy(buffer, &data[size_t(offset)], n);
-    return n;
+    return data.copy(buffer, size, size_t(offset));
    }
 
   public:
    //////////////////////////////////////////////////////////////////////////
-   Readonly_Memory_File(const void *memory, size_t size):
+   Readonly_Memory_File(const std::string_view s):
    //////////////////////////////////////////////////////////////////////////
     Abstract_File(joedb::Open_Mode::read_existing),
-    data((const char *)memory),
-    data_size(size)
+    data(s)
    {
    }
 
    //////////////////////////////////////////////////////////////////////////
-   Readonly_Memory_File(const std::string_view s):
+   Readonly_Memory_File(const void *memory, size_t size):
    //////////////////////////////////////////////////////////////////////////
-    Readonly_Memory_File(s.data(), s.size())
+    Readonly_Memory_File(std::string_view(static_cast<const char *>(memory), size))
    {
    }
 
@@ -56,7 +50,7 @@ namespace joedb
    int64_t get_size() const override
    //////////////////////////////////////////////////////////////////////////
    {
-    return int64_t(data_size);
+    return int64_t(data.size());
    }
  };
 }
