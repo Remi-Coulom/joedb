@@ -7,38 +7,13 @@
 
 namespace joedb
 {
- const std::array<DWORD, Windows_Handle::mode_count> Windows_Handle::desired_access
+ static OVERLAPPED make_overlapped(uint64_t offset)
  {
-  GENERIC_READ,
-  GENERIC_READ | GENERIC_WRITE,
-  GENERIC_READ | GENERIC_WRITE,
-  GENERIC_READ | GENERIC_WRITE,
-  GENERIC_READ | GENERIC_WRITE,
-  GENERIC_READ | GENERIC_WRITE,
-  GENERIC_READ | GENERIC_WRITE
- };
-
- const std::array<DWORD, Windows_Handle::mode_count> Windows_Handle::share_mode
- {
-  FILE_SHARE_READ | FILE_SHARE_WRITE,
-  FILE_SHARE_READ,
-  FILE_SHARE_READ,
-  FILE_SHARE_READ,
-  FILE_SHARE_READ | FILE_SHARE_WRITE,
-  FILE_SHARE_READ | FILE_SHARE_WRITE,
-  FILE_SHARE_READ | FILE_SHARE_WRITE
- };
-
- const std::array<DWORD, Windows_Handle::mode_count> Windows_Handle::creation_disposition
- {
-  OPEN_EXISTING,
-  OPEN_EXISTING,
-  CREATE_NEW,
-  OPEN_ALWAYS,
-  OPEN_ALWAYS,
-  OPEN_ALWAYS,
-  OPEN_ALWAYS
- };
+  OVERLAPPED result{};
+  result.Offset = DWORD(offset);
+  result.OffsetHigh = DWORD(offset >> 32);
+  return result;
+ }
 
  /////////////////////////////////////////////////////////////////////////////
  static DWORD size_to_dword(size_t size)
@@ -87,106 +62,57 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
- BOOL Windows_Handle::lock(Lock_Operation op, int64_t start, int64_t size)
+ void Windows_Handle::lock(DWORD flags, int64_t start, int64_t size)
  /////////////////////////////////////////////////////////////////////////////
  {
   if (start < 0 || size < 0)
-   return FALSE;
+   throw Exception("Invalid file lock range");
 
-  ULARGE_INTEGER large_start;
-  ULARGE_INTEGER large_size;
-
-  large_start.QuadPart = uint64_t(start);
-  large_size.QuadPart = size > 0 ? uint64_t(size) : uint64_t(-1);
-
-  OVERLAPPED overlapped{};
-  overlapped.Offset = large_start.u.LowPart;
-  overlapped.OffsetHigh = large_start.u.HighPart;
-
-  switch(op)
-  {
-   case Lock_Operation::shared_lock:
-    return LockFileEx
-    (
-     file,
-     0,
-     0,
-     large_size.u.LowPart,
-     large_size.u.HighPart,
-     &overlapped
-    );
-   break;
-
-   case Lock_Operation::exclusive_lock:
-    return LockFileEx
-    (
-     file,
-     LOCKFILE_EXCLUSIVE_LOCK,
-     0,
-     large_size.u.LowPart,
-     large_size.u.HighPart,
-     &overlapped
-    );
-   break;
-
-   case Lock_Operation::unlock:
-    return UnlockFileEx
-    (
-     file,
-     0,
-     large_size.u.LowPart,
-     large_size.u.HighPart,
-     &overlapped
-    );
-   break;
-  }
-
-  return FALSE;
+  OVERLAPPED offset = make_overlapped(start);
+  const uint64_t length = size ? uint64_t(size) : uint64_t(-1);
+  if (!LockFileEx(file, flags, 0, DWORD(length), DWORD(length >> 32), &offset))
+   throw_last_error(flags & LOCKFILE_EXCLUSIVE_LOCK ? "write-locking" : "read-locking", "file");
  }
 
  /////////////////////////////////////////////////////////////////////////////
  void Windows_Handle::shared_lock(int64_t start, int64_t size)
  /////////////////////////////////////////////////////////////////////////////
  {
-  if (!lock(Lock_Operation::shared_lock, start, size))
-   throw_last_error("read-locking", "file");
+  lock(0, start, size);
  }
 
  /////////////////////////////////////////////////////////////////////////////
  void Windows_Handle::exclusive_lock(int64_t start, int64_t size)
  /////////////////////////////////////////////////////////////////////////////
  {
-  if (!lock(Lock_Operation::exclusive_lock, start, size))
-   throw_last_error("write-locking", "file");
+  lock(LOCKFILE_EXCLUSIVE_LOCK, start, size);
  }
 
  /////////////////////////////////////////////////////////////////////////////
  void Windows_Handle::unlock(int64_t start, int64_t size) noexcept
  /////////////////////////////////////////////////////////////////////////////
  {
-  lock(Lock_Operation::unlock, start, size);
+  if (start < 0 || size < 0)
+   return;
+
+  OVERLAPPED offset = make_overlapped(start);
+  const uint64_t length = size ? uint64_t(size) : uint64_t(-1);
+  UnlockFileEx(file, 0, DWORD(length), DWORD(length >> 32), &offset);
  }
 
  /////////////////////////////////////////////////////////////////////////////
  size_t Windows_Handle::pread(char* buffer, size_t size, int64_t offset) const
  /////////////////////////////////////////////////////////////////////////////
  {
-  OVERLAPPED overlapped{};
-  overlapped.Pointer = PVOID(offset);
+  OVERLAPPED overlapped = make_overlapped(offset);
 
   DWORD result;
 
   if (ReadFile(file, buffer, size_to_dword(size), &result, &overlapped))
    return size_t(result);
-  else
-  {
-   if (GetLastError() == ERROR_HANDLE_EOF)
-    return 0;
-   else
-    throw_last_error("reading", "file");
-  }
-
-  return 0;
+  if (GetLastError() == ERROR_HANDLE_EOF)
+   return 0;
+  throw_last_error("reading", "file");
  }
 
  /////////////////////////////////////////////////////////////////////////////
@@ -202,8 +128,7 @@ namespace joedb
 
   while (written < size)
   {
-   OVERLAPPED overlapped{};
-   overlapped.Pointer = PVOID(offset + written);
+   OVERLAPPED overlapped = make_overlapped(offset + written);
 
    DWORD actually_written;
 
@@ -221,6 +146,9 @@ namespace joedb
    {
     throw_last_error("writing", "file");
    }
+
+   if (!actually_written)
+    throw Exception("Could not write to file");
 
    written += actually_written;
   }
@@ -247,7 +175,28 @@ namespace joedb
  HANDLE Windows_Handle::open(const char *file_name, Open_Mode mode)
  /////////////////////////////////////////////////////////////////////////////
  {
-  const auto index = static_cast<size_t>(mode);
+  DWORD disposition;
+  switch (mode)
+  {
+   case Open_Mode::read_existing:
+   case Open_Mode::write_existing:
+    disposition = OPEN_EXISTING;
+   break;
+
+   case Open_Mode::create_new:
+    disposition = CREATE_NEW;
+   break;
+
+   case Open_Mode::write_existing_or_create_new:
+   case Open_Mode::shared_write:
+   case Open_Mode::write_lock:
+   case Open_Mode::overwrite:
+    disposition = OPEN_ALWAYS;
+   break;
+
+   default:
+    throw Exception("Invalid file open mode");
+  }
 
   // The narrow file name uses the Windows ANSI code page.
   const int length = MultiByteToWideChar(CP_ACP, 0, file_name, -1, nullptr, 0);
@@ -261,9 +210,9 @@ namespace joedb
   const HANDLE handle = CreateFile2
   (
    path.c_str(),
-   desired_access[index],
-   share_mode[index],
-   creation_disposition[index],
+   mode == Open_Mode::read_existing ? GENERIC_READ : GENERIC_READ | GENERIC_WRITE,
+   FILE_SHARE_READ | FILE_SHARE_WRITE,
+   disposition,
    nullptr
   );
   if (handle == INVALID_HANDLE_VALUE)
@@ -284,11 +233,15 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
   Windows_Handle(file_name, mode)
  {
+  // Share the handle so waiting writers can open the file before locking.
   if (mode == Open_Mode::write_lock || mode == Open_Mode::overwrite)
+  {
    exclusive_lock_tail();
-
-  if (mode == Open_Mode::overwrite)
-   truncate(file_name);
+   if (mode == Open_Mode::overwrite)
+    truncate(file_name);
+  }
+  else if (mode != Open_Mode::read_existing && mode != Open_Mode::shared_write)
+   lock(LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, last_position, 1);
  }
 
  /////////////////////////////////////////////////////////////////////////////
@@ -301,8 +254,6 @@ namespace joedb
    return int64_t(result.QuadPart);
   else
    throw_last_error("getting size of", "file");
-
-  return -1;
  }
 
  /////////////////////////////////////////////////////////////////////////////

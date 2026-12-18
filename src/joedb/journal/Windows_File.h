@@ -4,39 +4,24 @@
 #include "joedb/journal/Abstract_File.h"
 
 #include <windows.h>
-#include <array>
 
 namespace joedb
 {
  class Windows_Handle: public Abstract_File
  {
   private:
-   static constexpr size_t mode_count = static_cast<size_t>(joedb::Open_Mode::mode_count);
-   static const std::array<DWORD, mode_count> desired_access;
-   static const std::array<DWORD, mode_count> share_mode;
-   static const std::array<DWORD, mode_count> creation_disposition;
-
-  private:
    const HANDLE file;
 
    static HANDLE open(const char *file_name, Open_Mode mode);
 
-   static void throw_last_error
+   [[noreturn]] static void throw_last_error
    (
     const char *action,
     const char *file_name
    );
 
-   enum class Lock_Operation
-   {
-    shared_lock,
-    exclusive_lock,
-    unlock
-   };
-
-   BOOL lock(Lock_Operation op, int64_t start, int64_t size);
-
   protected:
+   void lock(DWORD flags, int64_t start, int64_t size);
    void truncate(const char *file_name);
 
   public:
