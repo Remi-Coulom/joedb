@@ -3,7 +3,7 @@
 
 #include "joedb/journal/Memory_File.h"
 
-#include <cstring>
+#include <algorithm>
 
 namespace joedb
 {
@@ -18,10 +18,7 @@ namespace joedb
    size_t pread(char *buffer, size_t size, int64_t offset) const override
    //////////////////////////////////////////////////////////////////////////
    {
-    const size_t max_size = data.size() - size_t(offset);
-    const size_t n = std::min(read_size, std::min(size, max_size));
-    std::memcpy(buffer, data.data() + offset, n);
-    return n;
+    return Memory_File::pread(buffer, std::min(read_size, size), offset);
    }
  };
 }
