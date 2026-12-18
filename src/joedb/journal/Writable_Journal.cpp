@@ -111,19 +111,20 @@ namespace joedb
 
   JOEDB_DEBUG_ASSERT(file.get_size() < 0 || position <= file.get_size());
 
-  soft_index ^= 1;
-  checkpoint_position = position;
-
   File_Head_Lock lock(file, File_Head_Lock::Mode::exclusive);
 
-  const int64_t soft = neg(checkpoint_position);
+  const int next_soft_index = soft_index ^ 1;
+  const int64_t soft = neg(position);
 
   file.pwrite
   (
    reinterpret_cast<const char *>(&soft),
    sizeof(soft),
-   int64_t(sizeof(soft)) * (2 * (hard_index ^ 1) + soft_index)
+   int64_t(sizeof(soft)) * (2 * (hard_index ^ 1) + next_soft_index)
   );
+
+  soft_index = next_soft_index;
+  checkpoint_position = position;
  }
 
  /////////////////////////////////////////////////////////////////////////////
@@ -135,28 +136,31 @@ namespace joedb
 
   file_buffer.flush();
 
-  hard_index ^= 1;
-  hard_checkpoint_position = checkpoint_position = position;
-
   File_Head_Lock lock(file, File_Head_Lock::Mode::exclusive);
+
+  const int next_hard_index = hard_index ^ 1;
+  const int64_t offset = int64_t(sizeof(position)) * (2 * next_hard_index);
 
   file.pwrite
   (
-   reinterpret_cast<const char *>(&checkpoint_position),
-   sizeof(checkpoint_position),
-   int64_t(sizeof(checkpoint_position)) * (2 * hard_index)
+   reinterpret_cast<const char *>(&position),
+   sizeof(position),
+   offset
   );
 
   file.sync();
 
   file.pwrite
   (
-   reinterpret_cast<const char *>(&checkpoint_position),
-   sizeof(checkpoint_position),
-   int64_t(sizeof(checkpoint_position)) * (2 * hard_index + 1)
+   reinterpret_cast<const char *>(&position),
+   sizeof(position),
+   offset + int64_t(sizeof(position))
   );
 
   file.datasync();
+
+  hard_index = next_hard_index;
+  hard_checkpoint_position = checkpoint_position = position;
  }
 
  /////////////////////////////////////////////////////////////////////////////
