@@ -23,9 +23,8 @@ namespace joedb
  size_t Async_Reader::read(char *buffer, size_t capacity)
  //////////////////////////////////////////////////////////////////////////
  {
-  size_t size = size_t(end - current);
-  if (size > capacity)
-   size = capacity;
+  const uint64_t remaining = uint64_t(end) - uint64_t(current);
+  size_t size = remaining < capacity ? size_t(remaining) : capacity;
 
   size_t total_read = 0;
 
