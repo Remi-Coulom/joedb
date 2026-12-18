@@ -19,6 +19,50 @@ using namespace joedb;
 
 namespace
 {
+ TEST(Writable_Journal, retry_failed_checkpoint)
+ {
+  class Failing_File: public Memory_File
+  {
+   public:
+    bool fail_next_write = false;
+
+    void pwrite(const char *data, size_t size, int64_t offset) override
+    {
+     if (fail_next_write)
+     {
+      fail_next_write = false;
+      throw Exception("Injected write failure");
+     }
+     Memory_File::pwrite(data, size, offset);
+    }
+  };
+
+  for (const bool hard: {false, true})
+  {
+   SCOPED_TRACE(hard ? "hard checkpoint" : "soft checkpoint");
+   Failing_File file;
+   Writable_Journal journal(file);
+   journal.comment("test");
+   journal.flush(); // Fail the checkpoint write, not the journal data write.
+   const int64_t position = journal.get_position();
+
+   const auto checkpoint = [&]()
+   {
+    if (hard)
+     journal.hard_checkpoint();
+    else
+     journal.soft_checkpoint();
+   };
+
+   file.fail_next_write = true;
+   ASSERT_THROW(checkpoint(), Exception);
+   ASSERT_NO_THROW(checkpoint());
+
+   Readonly_Journal reopened(file);
+   EXPECT_EQ(hard ? reopened.get_hard_checkpoint() : reopened.get_checkpoint(), position);
+  }
+ }
+
  class Copying_Database: public Database
  {
   #define TYPE_MACRO(cpp_type, return_type, type_id, R, W)\
