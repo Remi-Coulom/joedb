@@ -142,6 +142,23 @@ class File_Test: public::testing::Test
 };
 
 /////////////////////////////////////////////////////////////////////////////
+#ifdef JOEDB_FILE_IS_WINDOWS_FILE
+TEST_F(File_Test, write_error_includes_file_name)
+{
+ File file(std::string("existing.tmp"), Open_Mode::read_existing);
+ try
+ {
+  file.pwrite("x", 1, 0);
+  FAIL() << "Writing to a read-only file should throw";
+ }
+ catch (const Exception &e)
+ {
+  EXPECT_TRUE(std::string_view(e.what()).starts_with("writing existing.tmp:"))
+   << e.what();
+ }
+}
+#endif
+
 TEST_F(File_Test, read_beyond_four_gibibytes)
 {
  File file("existing.tmp", Open_Mode::read_existing);

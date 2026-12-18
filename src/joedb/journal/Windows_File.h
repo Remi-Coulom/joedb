@@ -10,19 +10,16 @@ namespace joedb
  class Windows_Handle: public Abstract_File
  {
   private:
+   const std::string file_name;
    const HANDLE file;
 
-   static HANDLE open(const char *file_name, Open_Mode mode);
+   HANDLE open(Open_Mode mode) const;
 
-   [[noreturn]] static void throw_last_error
-   (
-    const char *action,
-    const char *file_name
-   );
+   [[noreturn]] void throw_last_error(const char *action) const;
 
   protected:
    void lock(DWORD flags, int64_t start, int64_t size);
-   void truncate(const char *file_name);
+   void truncate();
 
   public:
    Windows_Handle(const char *file_name, Open_Mode mode);

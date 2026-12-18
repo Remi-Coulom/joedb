@@ -23,12 +23,8 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
- void Windows_Handle::throw_last_error
+ void Windows_Handle::throw_last_error(const char *action) const
  /////////////////////////////////////////////////////////////////////////////
- (
-  const char *action,
-  const char *file_name
- )
  {
   const DWORD last_error = GetLastError();
   char *buffer = nullptr;
@@ -57,7 +53,7 @@ namespace joedb
 
   throw Exception
   (
-   std::string(action) + ' ' + std::string(file_name) + ": " + error
+   std::string(action) + ' ' + file_name + ": " + error
   );
  }
 
@@ -66,12 +62,12 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  {
   if (start < 0 || size < 0)
-   throw Exception("Invalid file lock range");
+   throw Exception("Invalid lock range for " + file_name);
 
   OVERLAPPED offset = make_overlapped(start);
   const uint64_t length = size ? uint64_t(size) : uint64_t(-1);
   if (!LockFileEx(file, flags, 0, DWORD(length), DWORD(length >> 32), &offset))
-   throw_last_error(flags & LOCKFILE_EXCLUSIVE_LOCK ? "write-locking" : "read-locking", "file");
+   throw_last_error(flags & LOCKFILE_EXCLUSIVE_LOCK ? "write-locking" : "read-locking");
  }
 
  /////////////////////////////////////////////////////////////////////////////
@@ -112,7 +108,7 @@ namespace joedb
    return size_t(result);
   if (GetLastError() == ERROR_HANDLE_EOF)
    return 0;
-  throw_last_error("reading", "file");
+  throw_last_error("reading");
  }
 
  /////////////////////////////////////////////////////////////////////////////
@@ -144,11 +140,11 @@ namespace joedb
     )
    )
    {
-    throw_last_error("writing", "file");
+    throw_last_error("writing");
    }
 
    if (!actually_written)
-    throw Exception("Could not write to file");
+    throw Exception("Could not write to " + file_name);
 
    written += actually_written;
   }
@@ -159,20 +155,20 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  {
   if (FlushFileBuffers(file) == 0)
-   throw_last_error("syncing", "file");
+   throw_last_error("syncing");
  }
 
  /////////////////////////////////////////////////////////////////////////////
- void Windows_Handle::truncate(const char *file_name)
+ void Windows_Handle::truncate()
  /////////////////////////////////////////////////////////////////////////////
  {
   const LARGE_INTEGER start{};
   if (!SetFilePointerEx(file, start, nullptr, FILE_BEGIN) || !SetEndOfFile(file))
-   throw_last_error("truncating", file_name);
+   throw_last_error("truncating");
  }
 
  /////////////////////////////////////////////////////////////////////////////
- HANDLE Windows_Handle::open(const char *file_name, Open_Mode mode)
+ HANDLE Windows_Handle::open(Open_Mode mode) const
  /////////////////////////////////////////////////////////////////////////////
  {
   DWORD disposition;
@@ -195,17 +191,17 @@ namespace joedb
    break;
 
    default:
-    throw Exception("Invalid file open mode");
+    throw Exception("Invalid open mode for " + file_name);
   }
 
   // The narrow file name uses the Windows ANSI code page.
-  const int length = MultiByteToWideChar(CP_ACP, 0, file_name, -1, nullptr, 0);
+  const int length = MultiByteToWideChar(CP_ACP, 0, file_name.c_str(), -1, nullptr, 0);
   if (!length)
-   throw_last_error("opening", file_name);
+   throw_last_error("opening");
 
   std::wstring path(length, L'\0');
-  if (!MultiByteToWideChar(CP_ACP, 0, file_name, -1, path.data(), length))
-   throw_last_error("opening", file_name);
+  if (!MultiByteToWideChar(CP_ACP, 0, file_name.c_str(), -1, path.data(), length))
+   throw_last_error("opening");
 
   const HANDLE handle = CreateFile2
   (
@@ -216,7 +212,7 @@ namespace joedb
    nullptr
   );
   if (handle == INVALID_HANDLE_VALUE)
-   throw_last_error("opening", file_name);
+   throw_last_error("opening");
   return handle;
  }
 
@@ -224,7 +220,8 @@ namespace joedb
  Windows_Handle::Windows_Handle(const char *file_name, const Open_Mode mode):
  /////////////////////////////////////////////////////////////////////////////
   Abstract_File(mode),
-  file(open(file_name, mode))
+  file_name(file_name),
+  file(open(mode))
  {
  }
 
@@ -238,7 +235,7 @@ namespace joedb
   {
    exclusive_lock_tail();
    if (mode == Open_Mode::overwrite)
-    truncate(file_name);
+    truncate();
   }
   else if (mode != Open_Mode::read_existing && mode != Open_Mode::shared_write)
    lock(LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, last_position, 1);
@@ -253,7 +250,7 @@ namespace joedb
   if (GetFileSizeEx(file, &result))
    return int64_t(result.QuadPart);
   else
-   throw_last_error("getting size of", "file");
+   throw_last_error("getting size of");
  }
 
  /////////////////////////////////////////////////////////////////////////////
