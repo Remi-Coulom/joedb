@@ -7,6 +7,11 @@ if(WIN32)
  add_definitions(-D_CRT_SECURE_NO_WARNINGS)
  add_definitions(-DWIN32_LEAN_AND_MEAN)
  add_definitions(-DNOMINMAX)
+ if (WINDOWS_STORE)
+  add_definitions(-DWINAPI_FAMILY=WINAPI_FAMILY_APP -D_WIN32_WINNT=0x0A00)
+ else()
+  add_definitions(-D_WIN32_WINNT=0x0602) # Windows 8 is required for CreateFile2.
+ endif()
 endif()
 
 #############################################################################

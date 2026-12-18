@@ -27,8 +27,8 @@ if (NOT CMAKE_CXX_STANDARD)
  set(CMAKE_CXX_STANDARD 20)
 endif()
 
-# Set the MSVC-compatible runtime library to static on Windows.
-if (WIN32)
+# Use the static MSVC runtime for desktop Windows builds.
+if (WIN32 AND NOT WINDOWS_STORE)
  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 

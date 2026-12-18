@@ -19,6 +19,8 @@ namespace joedb
   private:
    const HANDLE file;
 
+   static HANDLE open(const char *file_name, Open_Mode mode);
+
    static void throw_last_error
    (
     const char *action,

@@ -4,7 +4,7 @@
 #ifdef JOEDB_PORTABLE
 #define JOEDB_FILE Portable_File
 #define JOEDB_FILE_IS_PORTABLE_FILE
-#elif defined(_WIN32) && !defined(__cplusplus_winrt)
+#elif defined(_WIN32)
 #define JOEDB_FILE Windows_File
 #define JOEDB_FILE_IS_WINDOWS_FILE
 #elif defined (__unix__) || (defined (__APPLE__) && defined (__MACH__))

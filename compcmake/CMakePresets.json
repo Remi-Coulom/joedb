@@ -34,6 +34,48 @@
    }
   },
   {
+   "name": "uwp_host",
+   "displayName": "UWP host schema compiler (x64)",
+   "generator": "Visual Studio 18 2026",
+   "architecture": "x64",
+   "binaryDir": "${sourceDir}/build/${presetName}",
+   "condition":
+   {
+    "type": "equals",
+    "lhs": "${hostSystemName}",
+    "rhs": "Windows"
+   },
+   "cacheVariables":
+   {
+    "BUILD_TESTING": false,
+    "JOEDB_BUILD_TOOLS": false,
+    "JOEDB_BUILD_EXAMPLES": false,
+    "JOEDB_BUILD_BENCHMARKS": false,
+    "JOEDB_BUILD_FUZZERS": false,
+    "JOEDB_ENABLE_CPACK": false,
+    "JOEDB_NO_DEPENDENCIES": true
+   }
+  },
+  {
+   "name": "uwp",
+   "inherits": "uwp_host",
+   "displayName": "UWP joedb library (x64)",
+   "description": "Build uwp_host first, then configure and build after running vcvarsall.bat x64 uwp.",
+   "generator": "Ninja",
+   "architecture":
+   {
+    "value": "x64",
+    "strategy": "external"
+   },
+   "cacheVariables":
+   {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_SYSTEM_NAME": "WindowsStore",
+    "CMAKE_SYSTEM_VERSION": "10.0",
+    "JOEDBC_EXECUTABLE": "${sourceDir}/build/uwp_host/Release/joedbc.exe"
+   }
+  },
+  {
    "name": "gcc_debug",
    "generator": "Ninja",
    "binaryDir": "./${presetName}",
@@ -114,6 +156,20 @@
     "ANDROID_PLATFORM": "android-29",
     "CMAKE_BUILD_TYPE": "Release"
    }
+  }
+ ],
+ "buildPresets":
+ [
+  {
+   "name": "uwp_host",
+   "configurePreset": "uwp_host",
+   "configuration": "Release",
+   "targets": ["joedbc"]
+  },
+  {
+   "name": "uwp",
+   "configurePreset": "uwp",
+   "targets": ["joedb"]
   }
  ]
 }

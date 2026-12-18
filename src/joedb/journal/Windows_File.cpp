@@ -238,25 +238,39 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
+ HANDLE Windows_Handle::open(const char *file_name, Open_Mode mode)
+ /////////////////////////////////////////////////////////////////////////////
+ {
+  const auto index = static_cast<size_t>(mode);
+
+  // The narrow file name uses the Windows ANSI code page.
+  const int length = MultiByteToWideChar(CP_ACP, 0, file_name, -1, nullptr, 0);
+  if (!length)
+   throw_last_error("opening", file_name);
+
+  std::wstring path(length, L'\0');
+  if (!MultiByteToWideChar(CP_ACP, 0, file_name, -1, path.data(), length))
+   throw_last_error("opening", file_name);
+
+  const HANDLE handle = CreateFile2
+  (
+   path.c_str(),
+   desired_access[index],
+   share_mode[index],
+   creation_disposition[index],
+   nullptr
+  );
+  if (handle == INVALID_HANDLE_VALUE)
+   throw_last_error("opening", file_name);
+  return handle;
+ }
+
+ /////////////////////////////////////////////////////////////////////////////
  Windows_Handle::Windows_Handle(const char *file_name, const Open_Mode mode):
  /////////////////////////////////////////////////////////////////////////////
   Abstract_File(mode),
-  file
-  (
-   CreateFileA
-   (
-    file_name,
-    desired_access[static_cast<size_t>(mode)],
-    share_mode[static_cast<size_t>(mode)],
-    NULL,
-    creation_disposition[static_cast<size_t>(mode)],
-    FILE_ATTRIBUTE_NORMAL,
-    NULL
-   )
-  )
+  file(open(file_name, mode))
  {
-  if (file == INVALID_HANDLE_VALUE)
-   throw_last_error("opening", file_name);
  }
 
  /////////////////////////////////////////////////////////////////////////////
