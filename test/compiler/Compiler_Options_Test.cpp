@@ -35,8 +35,7 @@ namespace joedb
 
  TEST(Compiler_Options, index_requires_fields)
  {
-  for (const char *command: {"create_index", "create_unique_index",
-                            "create_unordered_index", "create_unordered_unique_index"})
+  for (const char *command: {"create_index", "create_unique_index"})
   {
    SCOPED_TRACE(command);
    joedb::Compiler_Options options;

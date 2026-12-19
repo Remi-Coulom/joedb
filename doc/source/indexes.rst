@@ -1,10 +1,9 @@
 Indexes
 =======
 
-Indexes allow fast finding and sorting at the price of slower data
-manipulation, and increased memory usage. For every index, the compiler will
-generate code that automatically updates a map (``std::map``,
-``std::multimap``, ``std::unordered_map``, or ``std::unordered_multimap``).
+Indexes speed up lookups and sorting at the cost of slower writes and
+additional memory. The compiler generates code to maintain a ``std::map``
+for each unique index and a ``std::multimap`` for each non-unique index.
 
 Defining Indexes
 ----------------
@@ -13,7 +12,7 @@ Indexes are defined in the .joedbc configuration file. The syntax is:
 
 .. code-block:: none
 
-  create[_unordered][_unique]_index <index_name> <table> <field>[,<field>...]
+  create[_unique]_index <index_name> <table> <field>[,<field>...]
 
 Note that there must be no space around the comma.
 

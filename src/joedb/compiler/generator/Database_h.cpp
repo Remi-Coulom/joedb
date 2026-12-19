@@ -48,7 +48,6 @@ namespace joedb::generator
 #include "joedb/error/Exception.h"
 #include "joedb/error/assert.h"
 #include "joedb/get_version.h"
-#include "joedb/hash_combine.h"
 #include "ids.h"
 
 #include <string>
@@ -69,14 +68,8 @@ namespace joedb::generator
    out << "#include <sstream>\n";
   }
 
-  if (options.has_ordered_index())
+  if (!options.get_indices().empty())
    out << "#include <map>\n";
-
-  if (options.has_unordered_index())
-  {
-   out << "#include <unordered_map>\n";
-   out << "#include \"joedb/Transparent_String_Hash.h\"\n";
-  }
 
   out << "\nstatic_assert(std::string_view(joedb::get_version()) == \"";
   out << joedb::get_version() << "\");\n\n";
@@ -103,58 +96,7 @@ namespace joedb::generator
 
   for (const auto &index: options.get_indices())
   {
-   const bool custom_hash = !index.ordered && index.field_ids.size() > 1;
-
-   if (custom_hash)
-   {
-    const int fields = int(index.field_ids.size());
-
-    out << " struct hash_of_index_of_" << index.name;
-    out << "\n {\n";
-    out << "  using is_transparent = void;\n";
-    out << "  size_t operator()(const ";
-    write_tuple_type(out, index, false, Type_Usage::lookup_value);
-    out << "&key) const noexcept\n";
-    out << "  {\n";
-    out << "   return ";
-
-    for (int i = 1; i < fields; i++)
-    {
-     out << "joedb::hash_combine\n";
-     out << std::string(i + 2, ' ') << "(\n";
-     out << std::string(i + 3, ' ');
-    }
-
-    for (int i = fields; --i >= 0;)
-    {
-     out << "std::hash<";
-
-     const Type &type = options.db.get_field_type
-     (
-      index.table_id,
-      index.field_ids[i]
-     );
-
-     write_type(out, type, Type_Usage::lookup_value);
-
-     out << ">()(std::get<" << i << ">(key))\n";
-     out << std::string(i + 3, ' ' );
-     if (i < fields - 1)
-      out << ')';
-     if (i > 0)
-      out << ",\n" << std::string(i + 3, ' ');
-    }
-
-    out << ";\n";
-
-    out << "  }\n";
-    out << " };\n";
-   }
-
    out << " using type_of_index_of_" << index.name << " = std::";
-
-   if (!index.ordered)
-    out << "unordered_";
 
    if (!index.unique)
     out << "multi";
@@ -164,15 +106,7 @@ namespace joedb::generator
    write_tuple_type(out, index, false);
 
    out << ", id_of_" << options.db.get_table_name(index.table_id);
-
-   if (index.ordered)
-    out << ", std::less<>";
-   else if (custom_hash)
-    out << ", hash_of_index_of_" << index.name << ", std::equal_to<>";
-   else if (db.get_field_type(index.table_id, index.field_ids[0]).get_type_id() == Type::Type_Id::string)
-    out << ", joedb::Transparent_String_Hash, std::equal_to<>";
-
-   out << ">;\n";
+   out << ", std::less<>>;\n";
   }
 
   out << "\n namespace detail\n {";
@@ -607,19 +541,16 @@ namespace joedb::generator
     out << "     return id_of_" << tname << "();\n";
     out << "   }\n";
 
-    if (index.ordered)
-    {
-     out << "   id_of_" << tname << " previous_" << index.name << '(';
-     out << "id_of_" << tname << " id) const\n";
-     out << "   {\n";
-     out << "    JOEDB_RELEASE_ASSERT(is_valid_record_id_for_" << tname << "(id.get_record_id()));\n";
-     out << "    auto iterator = storage_of_" << tname << ".iterator_over_" << index.name << "[id.get_id()];\n";
-     out << "    if (iterator != index_of_" << index.name << ".begin())\n";
-     out << "     return (--iterator)->second;\n";
-     out << "    else\n";
-     out << "     return id_of_" << tname << "();\n";
-     out << "   }\n";
-    }
+    out << "   id_of_" << tname << " previous_" << index.name << '(';
+    out << "id_of_" << tname << " id) const\n";
+    out << "   {\n";
+    out << "    JOEDB_RELEASE_ASSERT(is_valid_record_id_for_" << tname << "(id.get_record_id()));\n";
+    out << "    auto iterator = storage_of_" << tname << ".iterator_over_" << index.name << "[id.get_id()];\n";
+    out << "    if (iterator != index_of_" << index.name << ".begin())\n";
+    out << "     return (--iterator)->second;\n";
+    out << "    else\n";
+    out << "     return id_of_" << tname << "();\n";
+    out << "   }\n";
 
     out << "   id_of_" << tname << " find_" << index.name << '(';
     write_index_parameters(out, index);
