@@ -107,7 +107,7 @@ void joedb::Readonly_Journal::pull_without_locking()
 {
  std::array<int64_t, 4> pos;
  file.full_pread((char *)&pos, sizeof(pos), 0);
- read_checkpoint(pos, -1);
+ read_checkpoint(pos, file.get_size());
 }
 
 /////////////////////////////////////////////////////////////////////////////

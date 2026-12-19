@@ -611,9 +611,10 @@ namespace joedb
   {
    Readonly_Journal journal(file);
    EXPECT_EQ(journal.get_checkpoint(), checkpoint);
-   journal.pull();
+   EXPECT_EQ(journal.pull(), 0);
+   EXPECT_EQ(journal.get_checkpoint(), checkpoint);
    Database db;
-   EXPECT_ANY_THROW(journal.replay_log(db));
+   journal.replay_log(db);
   }
 
   {
