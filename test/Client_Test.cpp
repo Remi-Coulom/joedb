@@ -83,12 +83,16 @@ namespace joedb
   Checked_Connection connection(destination);
   Memory_File source;
   Writable_Journal journal(source);
+  EXPECT_THROW(Readonly_Client(source, connection), Exception);
+  EXPECT_EQ(connection.pushes, 0);
+
+  journal.comment("first");
+  journal.soft_checkpoint();
   {
    Readonly_Client client(source, connection);
    EXPECT_EQ(connection.pushes, 1);
    ASSERT_EQ(client.get_connection_checkpoint(), checkpoint);
 
-   journal.comment("first");
    journal.comment("second");
    journal.soft_checkpoint();
    EXPECT_EQ(client.push_if_ahead(Header::ssize), checkpoint);

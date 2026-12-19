@@ -5,7 +5,8 @@
 
 namespace joedb
 {
- /// Specialized client for read-only files
+ /// Specialized client for read-only files. Construction fails if the
+ /// local journal is behind the connection.
  ///
  /// This Client has no support for transactions: the connection is locked
  /// in the constructor and unlocked in the destructor. Only allowed
@@ -25,8 +26,10 @@ namespace joedb
     Readonly_Journal(Journal_Construction_Lock(file, recovery)),
     Client(*this, connection, content_check)
    {
+    if (get_journal_checkpoint() < get_connection_checkpoint())
+     throw Exception("joedb::Readonly_Client behind its connection");
+
     Client::push(get_connection_checkpoint(), Unlock_Action::keep_locked);
-    read_journal();
    }
 
    int64_t pull
