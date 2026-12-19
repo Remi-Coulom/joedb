@@ -48,6 +48,67 @@ namespace joedb
   EXPECT_EQ(markers.text, "transaction");
  }
 
+ TEST(Client, push_only_beyond_connection_checkpoint)
+ {
+  class Checked_Connection: public File_Connection
+  {
+   public:
+    using File_Connection::File_Connection;
+    int pushes = 0;
+
+    int64_t push
+    (
+     const Readonly_Journal &journal,
+     int64_t from,
+     int64_t until,
+     Unlock_Action action
+    ) override
+    {
+     if (++pushes == 1)
+     {
+      EXPECT_EQ(from, until);
+      EXPECT_EQ(action, Unlock_Action::keep_locked);
+     }
+     return File_Connection::push(journal, from, until, action);
+    }
+  };
+
+  Memory_File destination;
+  {
+   Writable_Journal journal(destination);
+   journal.comment("first");
+   journal.soft_checkpoint();
+  }
+  const int64_t checkpoint = destination.get_size();
+  Checked_Connection connection(destination);
+  Memory_File source;
+  Writable_Journal journal(source);
+  {
+   Readonly_Client client(source, connection);
+   EXPECT_EQ(connection.pushes, 1);
+   ASSERT_EQ(client.get_connection_checkpoint(), checkpoint);
+
+   journal.comment("first");
+   journal.comment("second");
+   journal.soft_checkpoint();
+   EXPECT_EQ(client.push_if_ahead(Header::ssize), checkpoint);
+   EXPECT_EQ(client.push_if_ahead(checkpoint), checkpoint);
+   EXPECT_EQ(connection.pushes, 1);
+   EXPECT_EQ(client.push_if_ahead(INT64_MAX), journal.get_checkpoint());
+   EXPECT_EQ(connection.pushes, 2);
+  }
+
+  const int64_t second = journal.get_checkpoint();
+  journal.comment("third");
+  journal.soft_checkpoint();
+  Writable_Client client(journal, connection);
+  EXPECT_EQ(client.push_if_ahead(checkpoint), second);
+  EXPECT_EQ(client.push_if_ahead(second), second);
+  EXPECT_EQ(connection.pushes, 2);
+  EXPECT_EQ(client.push_if_ahead(INT64_MAX), journal.get_checkpoint());
+  EXPECT_EQ(connection.pushes, 3);
+ }
+
  TEST(File_Connection, rejects_push_from_stale_checkpoint)
  {
   Memory_File server_file;

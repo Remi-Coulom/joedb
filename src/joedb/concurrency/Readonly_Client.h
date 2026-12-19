@@ -43,10 +43,7 @@ namespace joedb
    int64_t push_if_ahead(int64_t until) override
    {
     pull();
-    if (Readonly_Journal::get_checkpoint() > get_connection_checkpoint())
-     return Client::push(until, Unlock_Action::keep_locked);
-    else
-     return get_connection_checkpoint();
+    return Client::push_if_ahead(until, Unlock_Action::keep_locked);
    }
 
    ~Readonly_Client() override
