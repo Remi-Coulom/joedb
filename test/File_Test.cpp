@@ -819,10 +819,11 @@ TEST(File, portable)
   joedb::Portable_File("test.joedb", joedb::Open_Mode::create_new)
  );
 
- EXPECT_NO_THROW
- (
-  joedb::Portable_File("test.joedb", joedb::Open_Mode::read_existing);
- );
+ {
+  Portable_File file("test.joedb", Open_Mode::read_existing);
+  File_Buffer file_buffer(file);
+  EXPECT_EQ(file_buffer.read<int32_t>(), 5678);
+ }
 
  EXPECT_NO_THROW
  (
