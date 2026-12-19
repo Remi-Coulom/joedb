@@ -430,10 +430,9 @@ namespace joedb
    {
     if (get_server().client_lock)
     {
-     get_server().client_lock->get_journal().soft_checkpoint_at
-     (
-      push_writer->get_position()
-     );
+     Writable_Journal &journal = get_server().client_lock->get_journal();
+     journal.soft_checkpoint_at(push_writer->get_position());
+     journal.skip_to_checkpoint();
 
      if (get_server().client.is_shared() && unlock_after)
      {
