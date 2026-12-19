@@ -1,6 +1,7 @@
 {
     "cmake.sourceDirectory": "${workspaceFolder}/compcmake",
     "editor.formatOnSave": false,
+    "python.languageServer": "None",
     "cmake.options.statusBarVisibility": "visible",
     "github.copilot.enable": {
         "*": false
