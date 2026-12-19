@@ -32,8 +32,8 @@ to the map returned by the ``get_index_of_<index_name>`` function of the
 database. The compiler also generates a convenient ``find_<index_name>``
 function for finding rows.
 
-Note: a new entry in the index is created at the first update of the last field
-of the index. Uninitialized rows are not entered into the index.
+Inserting an uninitialized row does not create an index entry. For a
+single-column index, the first update of the indexed field creates the entry.
 
 Here is an example with the tutorial database:
 
@@ -57,4 +57,16 @@ executing a valid one.
 Multi-Column Index Update
 -------------------------
 
-A multi-column index is updated when the last column of the index is modified.
+For a **non-unique index**, updating any indexed field creates or refreshes
+the entry using the current values of all indexed fields.
+
+For a **unique index**, only an update to the indexed field with the highest
+field ID creates or refreshes the entry and checks uniqueness. This is the
+last of the indexed fields added to the table. The order of fields in
+``create_unique_index`` determines the sort order and lookup arguments,
+but does not affect which field triggers the update.
+
+For example, suppose the table defines ``first_name`` before ``last_name``
+and the unique index lists ``last_name,first_name``. Changing ``first_name``
+alone leaves the old key in the index. To refresh it, set ``last_name``
+after ``first_name``, even if the last name stays the same.
