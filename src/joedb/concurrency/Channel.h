@@ -6,7 +6,7 @@
 namespace joedb
 {
  /// read_some() and write_some() return the number of bytes transferred,
- /// at most size. Implementations must throw on error.
+ /// at most size. Implementations must throw on error or end of stream (EOF).
  ///
  /// @ingroup concurrency
  class Channel
