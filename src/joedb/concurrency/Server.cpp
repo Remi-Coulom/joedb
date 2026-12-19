@@ -424,25 +424,19 @@ namespace joedb
     progress_bar.print_remaining(remaining_size);
   }
 
-  if (until > from)
+  if (until > from && push_writer && get_server().client_lock)
   {
-   if (push_writer)
-   {
-    if (get_server().client_lock)
-    {
-     Writable_Journal &journal = get_server().client_lock->get_journal();
-     journal.soft_checkpoint_at(push_writer->get_position());
-     journal.skip_to_checkpoint();
+   Writable_Journal &journal = get_server().client_lock->get_journal();
+   journal.soft_checkpoint_at(push_writer->get_position());
+   journal.skip_to_checkpoint();
 
-     if (get_server().client.is_shared() && unlock_after)
-     {
-      get_server().client_lock->checkpoint_and_push_unlock();
-      get_server().client_lock.reset();
-     }
-     else
-      get_server().client_lock->checkpoint_and_push();
-    }
+   if (get_server().client.is_shared() && unlock_after)
+   {
+    get_server().client_lock->checkpoint_and_push_unlock();
+    get_server().client_lock.reset();
    }
+   else
+    get_server().client_lock->checkpoint_and_push();
   }
 
   push_writer.reset();
