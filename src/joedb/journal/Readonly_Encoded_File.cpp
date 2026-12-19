@@ -3,6 +3,14 @@
 namespace joedb
 {
  //////////////////////////////////////////////////////////////////////////
+ bool Readonly_Encoded_File::valid_buffer_range(int64_t offset, int64_t size)
+ //////////////////////////////////////////////////////////////////////////
+ {
+  return size > 0 && size <= int64_t(max_buffer_size) &&
+         offset >= 0 && offset <= INT64_MAX - size;
+ }
+
+ //////////////////////////////////////////////////////////////////////////
  size_t Readonly_Encoded_File::pread
  //////////////////////////////////////////////////////////////////////////
  (
@@ -21,10 +29,10 @@ namespace joedb
    const int64_t b_start = db.get_offset(b);
    const int64_t b_size = db.get_size(b);
 
-   if (b_size <= 0)
+   if (!valid_buffer_range(b_start, b_size))
     continue;
 
-   const int64_t b_end = int64_t(uint64_t(b_start) + uint64_t(b_size));
+   const int64_t b_end = b_start + b_size;
 
    const int64_t intersection_start = std::max(start, b_start);
    const int64_t intersection_end = std::min(end, b_end);
@@ -33,14 +41,12 @@ namespace joedb
    {
     if (b != decoded_buffer)
     {
-     if (uint64_t(b_size) > uint64_t(max_buffer_size))
-      continue;
-
      const size_t read_buffer_size = size_t(b_size);
 
      if (read_buffer.size() < read_buffer_size)
       read_buffer.resize(read_buffer_size);
 
+     decoded_buffer = db::encoded_file::id_of_buffer(Record_Id::null);
      decoder.decode
      (
       blob_reader.read_blob(db.get_data(b), max_buffer_size),
@@ -99,15 +105,16 @@ namespace joedb
  int64_t Readonly_Encoded_File::get_size() const
  //////////////////////////////////////////////////////////////////////////
  {
-  uint64_t result = 0;
+  int64_t result = 0;
 
   for (const auto buffer: db.get_buffer_table())
   {
-   const uint64_t end = uint64_t(db.get_offset(buffer)) + uint64_t(db.get_size(buffer));
-   if (end > result)
-    result = end;
+   const int64_t offset = db.get_offset(buffer);
+   const int64_t size = db.get_size(buffer);
+   if (valid_buffer_range(offset, size))
+    result = std::max(result, offset + size);
   }
 
-  return std::max<int64_t>(0, int64_t(result));
+  return result;
  }
 }

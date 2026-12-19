@@ -21,14 +21,45 @@ namespace joedb
   db::encoded_file::Writable_Database db(storage);
   const Blob blob = db.write_blob("ok");
   db.new_buffer(blob, -1, 0);
-  db.new_buffer(blob, 0, 0);
+  db.new_buffer(blob, 0, 100);
   db.new_buffer(blob, (1 << 24) + 1, 0);
+  db.new_buffer(blob, 2, INT64_MAX);
   db.new_buffer(blob, 2, 0);
+  db.new_buffer(blob, 2, -1);
   db.soft_checkpoint();
   Readonly_Encoded_File encoded(codec, db, storage);
+  EXPECT_EQ(encoded.get_size(), 2);
   char data[2] = {};
   ASSERT_NO_THROW(encoded.full_pread(data, sizeof(data), 0));
   EXPECT_EQ(std::string_view(data, sizeof(data)), "ok");
+ }
+
+ TEST(Encoded_File, failed_decode_invalidates_cache)
+ {
+  class Failing_Codec: public Identity_Codec
+  {
+   public:
+    void decode(std::string_view encoded, char *decoded, size_t size) override
+    {
+     Identity_Codec::decode(encoded, decoded, size);
+     if (encoded == "B")
+      throw Exception("Decode failed after writing output");
+    }
+  } codec;
+
+  Memory_File storage;
+  db::encoded_file::Writable_Database db(storage);
+  db.new_buffer(db.write_blob("A"), 1, 0);
+  db.new_buffer(db.write_blob("B"), 1, 1);
+  db.soft_checkpoint();
+  Readonly_Encoded_File encoded(codec, db, storage);
+
+  char data;
+  encoded.full_pread(&data, 1, 0);
+  ASSERT_EQ(data, 'A');
+  EXPECT_THROW(encoded.full_pread(&data, 1, 1), Exception);
+  encoded.full_pread(&data, 1, 0);
+  EXPECT_EQ(data, 'A');
  }
 
  TEST(Encoded_File, truncated_blob_is_reported)

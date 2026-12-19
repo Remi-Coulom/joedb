@@ -11,6 +11,8 @@ namespace joedb
  class Readonly_Encoded_File: public Abstract_File
  {
   private:
+   static bool valid_buffer_range(int64_t offset, int64_t size);
+
    const db::encoded_file::Database &db;
    const Abstract_File &blob_reader;
 
