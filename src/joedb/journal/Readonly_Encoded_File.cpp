@@ -53,8 +53,8 @@ namespace joedb
 
     std::memcpy
     (
-     buffer + intersection_start - start,
-     read_buffer.data() + intersection_start - b_start,
+     buffer + (intersection_start - start),
+     read_buffer.data() + (intersection_start - b_start),
      size_t(intersection_end - intersection_start)
     );
 
