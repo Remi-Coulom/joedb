@@ -10,7 +10,6 @@
 #include "joedb/ui/joedb_push.h"
 #include "joedb/ui/joedb_to_json.h"
 #include "joedb/ui/write_lock.h"
-#include "joedb/ui/inplace_pack.h"
 #include "joedb/concurrency/File_Connection.h"
 #include "joedb/Signal.h"
 #include "joedb/compiler/joedbc.h"
@@ -235,8 +234,6 @@ namespace joedb
    {
     std::remove(input_file);
     std::remove(output_file);
-    std::remove((std::string(input_file) + ".packed").c_str());
-    std::remove((std::string(input_file) + ".unpacked").c_str());
     std::remove((std::string(input_file) + ".sock").c_str());
    }
 
@@ -631,19 +628,6 @@ namespace joedb
   EXPECT_THROW(run(joedbi, {"--log", "none", input_file},
    "update person 0 name \"uncommitted\"\nabort\n"), Exception);
   EXPECT_EQ(run(joedb_to_json, {input_file}).out, before.out);
- }
-
- TEST_F(Tool_Test, inplace_pack_backup)
- {
-  const auto before = run(joedb_to_json, {input_file});
-  const auto original_log = run(logdump, {input_file});
-  ASSERT_NO_THROW(inplace_pack(input_file));
-  EXPECT_EQ(run(joedb_to_json, {input_file}).out, before.out);
-  const std::string backup = std::string(input_file) + ".unpacked";
-  EXPECT_EQ(run(logdump, {backup.c_str()}).out, original_log.out);
-  const auto packed = run(logdump, {input_file});
-  EXPECT_EQ(packed.out.find("\"Alice\""), std::string::npos);
-  EXPECT_NE(packed.out.find("\"Alicia\""), std::string::npos);
  }
 
  TEST_F(Tool_Test, incomplete_file_arguments)
