@@ -109,7 +109,7 @@ namespace joedb
 
   file_buffer.flush();
 
-  JOEDB_DEBUG_ASSERT(file.get_size() < 0 || position <= file.get_size());
+  JOEDB_DEBUG_ASSERT(uint64_t(position) <= uint64_t(file.get_size()));
 
   File_Head_Lock lock(file, File_Head_Lock::Mode::exclusive);
 
