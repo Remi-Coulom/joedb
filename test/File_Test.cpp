@@ -16,6 +16,7 @@
 #include <thread>
 #include <chrono>
 #include <stdexcept>
+#include <string_view>
 
 using namespace joedb;
 
@@ -153,7 +154,7 @@ TEST_F(File_Test, write_error_includes_file_name)
  }
  catch (const Exception &e)
  {
-  EXPECT_TRUE(std::string_view(e.what()).starts_with("writing existing.tmp:"))
+  EXPECT_EQ(std::string_view(e.what()).find("writing existing.tmp:"), 0u)
    << e.what();
  }
 }
