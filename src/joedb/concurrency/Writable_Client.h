@@ -186,12 +186,10 @@ namespace joedb
     return Client::push(Unlock_Action::unlock_after);
    }
 
-   int64_t push_if_ahead(int64_t until) override
+   int64_t push_if_ahead(int64_t until = INT64_MAX) override
    {
     return Client::push_if_ahead(until, Unlock_Action::unlock_after);
    }
-
-   int64_t push_if_ahead() {return Client::push_if_ahead();}
  };
 
  /// Lock object that allows writing to a database managed by a joedb::Client

@@ -48,6 +48,22 @@ namespace joedb
   EXPECT_EQ(markers.text, "transaction");
  }
 
+ TEST(Client, push_if_ahead_includes_newly_pulled_data)
+ {
+  Memory_File source;
+  Writable_Journal writer(source);
+  Memory_File destination;
+  File_Connection connection(destination);
+  Readonly_Client reader(source, connection);
+  Client &client = reader;
+
+  writer.comment("appended after connection");
+  writer.soft_checkpoint();
+
+  EXPECT_EQ(client.push_if_ahead(), writer.get_checkpoint());
+  EXPECT_EQ(Readonly_Journal(destination).get_checkpoint(), writer.get_checkpoint());
+ }
+
  TEST(Client, push_only_beyond_connection_checkpoint)
  {
   class Checked_Connection: public File_Connection
@@ -98,7 +114,7 @@ namespace joedb
    EXPECT_EQ(client.push_if_ahead(Header::ssize), checkpoint);
    EXPECT_EQ(client.push_if_ahead(checkpoint), checkpoint);
    EXPECT_EQ(connection.pushes, 1);
-   EXPECT_EQ(client.push_if_ahead(INT64_MAX), journal.get_checkpoint());
+   EXPECT_EQ(client.push_if_ahead(), journal.get_checkpoint());
    EXPECT_EQ(connection.pushes, 2);
   }
 
@@ -109,7 +125,7 @@ namespace joedb
   EXPECT_EQ(client.push_if_ahead(checkpoint), second);
   EXPECT_EQ(client.push_if_ahead(second), second);
   EXPECT_EQ(connection.pushes, 2);
-  EXPECT_EQ(client.push_if_ahead(INT64_MAX), journal.get_checkpoint());
+  EXPECT_EQ(client.push_if_ahead(), journal.get_checkpoint());
   EXPECT_EQ(connection.pushes, 3);
  }
 

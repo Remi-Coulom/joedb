@@ -43,7 +43,7 @@ namespace joedb
     return result;
    }
 
-   int64_t push_if_ahead(int64_t until) override
+   int64_t push_if_ahead(int64_t until = INT64_MAX) override
    {
     pull();
     return Client::push_if_ahead(until, Unlock_Action::keep_locked);
