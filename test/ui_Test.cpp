@@ -460,7 +460,8 @@ namespace joedb
 
   const std::string until = std::to_string(first_checkpoint);
   const auto followed = run(push,
-   {"--log", "none", "--follow", "--until", until.c_str(), input_file, "file", output_file});
+   {"--log", "none", "--follow", "--poll_every", "0.001",
+    "--until", until.c_str(), input_file, "file", output_file});
   EXPECT_EQ(followed.code, 0);
   EXPECT_TRUE(followed.err.empty());
  }

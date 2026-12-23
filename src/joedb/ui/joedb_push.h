@@ -24,6 +24,9 @@ namespace joedb
   Parsed_Logger logger(arguments);
 
   const bool follow = arguments.has_flag("follow");
+  const double seconds = arguments.get_option<double>("poll_every", "seconds", 1.0);
+  const std::chrono::milliseconds poll_interval{int64_t(1000 * seconds)};
+
   const int64_t until_checkpoint = arguments.get_option<int64_t>(
    "until",
    "checkpoint",
@@ -52,11 +55,14 @@ namespace joedb
   {
    Signal::start();
 
-   logger.get().log("joedb_push invoked with --follow: waiting for data");
+   logger.get().log(
+    "joedb_push invoked with --follow: polling every " +
+    std::to_string(poll_interval.count()) + " ms"
+   );
 
    while (
     client.get_connection_checkpoint() < until_checkpoint &&
-    interruptible_sleep(std::chrono::seconds(1))
+    interruptible_sleep(poll_interval)
    )
    {
     client.push_if_ahead(until_checkpoint);
