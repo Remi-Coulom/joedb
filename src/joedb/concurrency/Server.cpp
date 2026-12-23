@@ -56,6 +56,7 @@ namespace joedb
  void Server::Session::cleanup()
  ////////////////////////////////////////////////////////////////////////////
  {
+  push_writer.reset();
   if (locking)
    unlock();
 
@@ -383,16 +384,8 @@ namespace joedb
    push_status = 'R';
   else if (conflict)
    push_status = 'C';
-  else
-  {
-   if (get_server().client_lock)
-   {
-    push_writer.emplace
-    (
-     get_server().client_lock->get_journal().get_async_tail_writer()
-    );
-   }
-  }
+  else if (until > from && get_server().client_lock)
+   push_writer.emplace(*get_server().client_lock, until);
 
   if (get_server().log_level > 2)
   {
@@ -424,11 +417,9 @@ namespace joedb
     progress_bar.print_remaining(remaining_size);
   }
 
-  if (until > from && push_writer && get_server().client_lock)
+  if (push_writer)
   {
-   Writable_Journal &journal = get_server().client_lock->get_journal();
-   journal.soft_checkpoint_at(push_writer->get_position());
-   get_server().client_lock->read_journal();
+   push_writer.reset();
 
    if (get_server().client.is_shared() && unlock_after)
    {
@@ -438,8 +429,6 @@ namespace joedb
    else
     get_server().client_lock->checkpoint_and_push();
   }
-
-  push_writer.reset();
 
   if (get_server().log_level > 2)
    log(std::string("done pushing, status = ") + push_status);

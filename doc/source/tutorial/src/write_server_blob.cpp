@@ -36,11 +36,11 @@ static int write_server_blob(joedb::Arguments &arguments)
 
  // Write blobs with a Client_Lock: keeps the server locked between writes
  {
-  joedb::Writable_Journal_Client_Lock lock(client);
+  joedb::Client_Lock lock(client);
 
   for (int i = 3; --i >= 0;)
   {
-   const joedb::Blob blob = lock.get_journal().write_blob(blob_string);
+   const joedb::Blob blob = lock.get_writable().write_blob(blob_string);
    lock.checkpoint_and_push();
    std::cout << "wrote blob with lock: ";
    joedb::write_blob(std::cout, blob);

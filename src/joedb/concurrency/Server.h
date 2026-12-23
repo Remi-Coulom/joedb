@@ -33,7 +33,7 @@ namespace joedb
      void refresh_lock_timeout();
 
      char push_status;
-     std::optional<joedb::Async_Writer> push_writer;
+     std::optional<Client_Lock::Async_Tail_Writer> push_writer;
 
      boost::asio::awaitable<void> send(Async_Reader reader);
      boost::asio::awaitable<void> handshake();

@@ -20,7 +20,7 @@ namespace joedb::generator
   namespace_include_guard_open(out, "Client", options.get_name_space());
 
   out << R"RRR(
-#include "Writable_Database.h"
+#include "Multiplexer.h"
 #include "joedb/concurrency/Writable_Client.h"
 
 )RRR";
@@ -56,8 +56,14 @@ namespace joedb::generator
 
   private:
    int64_t schema_checkpoint;
+   Multiplexer multiplexer;
 
   protected:
+   joedb::Writable &get_writable() override
+   {
+    return multiplexer;
+   }
+
    void read_journal() override
    {
     db.play_journal();
@@ -79,7 +85,8 @@ namespace joedb::generator
    ):
     detail::Client_Data(file, recovery),
     joedb::Writable_Client(db.journal, connection, content_check),
-    schema_checkpoint(0)
+    schema_checkpoint(0),
+    multiplexer(db)
    {
     if (get_checkpoint_difference() > 0)
      push_unlock();

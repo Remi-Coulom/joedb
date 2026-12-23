@@ -39,6 +39,11 @@ namespace joedb
   friend class Writable_Database_Client_Lock;
 
   protected:
+   Writable &get_writable() override
+   {
+    return multiplexer;
+   }
+
    void read_journal() override
    {
     data_journal.play_until_checkpoint(database);
@@ -68,7 +73,7 @@ namespace joedb
    {
     return Writable_Client::transaction([this, &transaction]()
     {
-     return transaction(database, multiplexer);
+     return transaction(database, get_writable());
     });
    }
  };
@@ -85,12 +90,6 @@ namespace joedb
    const Readable &get_readable() const
    {
     return static_cast<Writable_Database_Client &>(client).database;
-   }
-
-   Writable &get_writable()
-   {
-    JOEDB_DEBUG_ASSERT(locked);
-    return static_cast<Writable_Database_Client &>(client).multiplexer;
    }
  };
 }

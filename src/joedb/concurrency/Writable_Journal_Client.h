@@ -57,16 +57,6 @@ namespace joedb
     });
    }
  };
-
- /// @ingroup concurrency
- class Writable_Journal_Client_Lock: public Client_Lock
- {
-  public:
-   Writable_Journal_Client_Lock(Writable_Journal_Client &client):
-    Client_Lock(client)
-   {
-   }
- };
 }
 
 #endif

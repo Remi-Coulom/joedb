@@ -14,6 +14,11 @@ namespace joedb
   friend class Client_Lock;
 
   protected:
+   virtual Writable &get_writable()
+   {
+    return get_writable_journal();
+   }
+
    template<typename F> auto transaction(F f)
    {
     const Tail_Exclusive_Lock lock(get_tail_lock());
@@ -220,17 +225,52 @@ namespace joedb
    Client_Lock(const Client_Lock &) = delete;
    Client_Lock &operator=(const Client_Lock &) = delete;
 
-   Writable_Journal &get_journal()
+   Writable &get_writable()
    {
     JOEDB_DEBUG_ASSERT(locked);
-    return client.get_writable_journal();
+    return client.get_writable();
    }
 
-   void read_journal()
+   /// Append under this lock. Only the final write checkpoints and replays
+   /// the tail. Abandoning an incomplete writer leaves the checkpoint intact.
+   class Async_Tail_Writer
    {
-    JOEDB_DEBUG_ASSERT(locked);
-    client.read_journal();
-   }
+    private:
+     Client_Lock &lock;
+     Async_Writer writer;
+     const int64_t until;
+
+    public:
+     Async_Tail_Writer(Client_Lock &lock, int64_t until):
+      lock(lock),
+      writer(lock.client.get_writable_journal().get_async_tail_writer()),
+      until(until)
+     {
+      JOEDB_DEBUG_ASSERT(lock.locked);
+      if (until < writer.get_position())
+       throw Exception("tail ends before checkpoint");
+     }
+
+     Async_Tail_Writer(const Async_Tail_Writer &) = delete;
+     Async_Tail_Writer &operator=(const Async_Tail_Writer &) = delete;
+
+     void write(const char *buffer, size_t size)
+     {
+      JOEDB_DEBUG_ASSERT(lock.locked);
+      if (size > uint64_t(until - writer.get_position()))
+       throw Exception("write beyond end of tail");
+
+      if (size == 0)
+       return;
+
+      writer.write(buffer, size);
+      if (writer.get_position() == until)
+      {
+       lock.client.get_writable_journal().soft_checkpoint_at(until);
+       lock.client.read_journal();
+      }
+     }
+   };
 
    /// Checkpoint current journal, but do not push yet
    void do_checkpoint()
