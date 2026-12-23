@@ -220,6 +220,18 @@ namespace joedb
    Client_Lock(const Client_Lock &) = delete;
    Client_Lock &operator=(const Client_Lock &) = delete;
 
+   Writable_Journal &get_journal()
+   {
+    JOEDB_DEBUG_ASSERT(locked);
+    return client.get_writable_journal();
+   }
+
+   void read_journal()
+   {
+    JOEDB_DEBUG_ASSERT(locked);
+    client.read_journal();
+   }
+
    /// Checkpoint current journal, but do not push yet
    void do_checkpoint()
    {

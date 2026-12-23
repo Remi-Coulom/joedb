@@ -29,8 +29,6 @@ namespace joedb
   protected detail::Writable_Journal_Client_Data,
   public Writable_Client
  {
-  friend class Writable_Journal_Client_Lock;
-
   protected:
    void read_journal() override
    {
@@ -67,12 +65,6 @@ namespace joedb
    Writable_Journal_Client_Lock(Writable_Journal_Client &client):
     Client_Lock(client)
    {
-   }
-
-   Writable_Journal &get_journal()
-   {
-    JOEDB_DEBUG_ASSERT(locked);
-    return static_cast<Writable_Journal_Client &>(client).data_journal;
    }
  };
 }

@@ -104,13 +104,13 @@ namespace joedb
 
    if (!get_server().client_lock)
    {
-    if (!get_server().writable_journal_client)
+    if (!get_server().writable_client)
     {
      log("error: locking pull-only server");
      buffer.data[0] = 'R';
     }
     else
-     get_server().client_lock.emplace(*get_server().writable_journal_client);
+     get_server().client_lock.emplace(*get_server().writable_client);
    }
   }
  }
@@ -261,7 +261,7 @@ namespace joedb
    client_version < protocol_version ? 0 : protocol_version;
 
   const bool writable =
-   get_server().writable_journal_client &&
+   get_server().writable_client &&
    !get_server().client.is_pullonly();
 
   buffer.index = 5;
@@ -379,7 +379,7 @@ namespace joedb
   push_status = buffer.data[0];
   push_writer.reset();
 
-  if (!get_server().writable_journal_client)
+  if (!get_server().writable_client)
    push_status = 'R';
   else if (conflict)
    push_status = 'C';
@@ -428,7 +428,7 @@ namespace joedb
   {
    Writable_Journal &journal = get_server().client_lock->get_journal();
    journal.soft_checkpoint_at(push_writer->get_position());
-   journal.skip_to_checkpoint();
+   get_server().client_lock->read_journal();
 
    if (get_server().client.is_shared() && unlock_after)
    {
@@ -520,17 +520,17 @@ namespace joedb
  ):
   joedb::asio::Server(logger, log_level, thread_count, std::move(endpoint_path)),
   client(client),
-  writable_journal_client(dynamic_cast<Writable_Journal_Client*>(&client)),
+  writable_client(dynamic_cast<Writable_Client*>(&client)),
   lock_timeout(lock_timeout),
   locked(false)
  {
   JOEDB_RELEASE_ASSERT(thread_count == 1);
 
-  if (writable_journal_client)
+  if (writable_client)
   {
-   writable_journal_client->push_if_ahead();
+   writable_client->push_if_ahead();
    if (!client.is_shared())
-    client_lock.emplace(*writable_journal_client);
+    client_lock.emplace(*writable_client);
   }
  }
 

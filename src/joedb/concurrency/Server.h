@@ -2,7 +2,7 @@
 #define joedb_Server_declared
 
 #include "joedb/asio/Server.h"
-#include "joedb/concurrency/Writable_Journal_Client.h"
+#include "joedb/concurrency/Writable_Client.h"
 
 #include <deque>
 #include <map>
@@ -15,8 +15,8 @@ namespace joedb
  {
   private:
    Client &client;
-   Writable_Journal_Client *writable_journal_client;
-   std::optional<Writable_Journal_Client_Lock> client_lock;
+   Writable_Client *writable_client;
+   std::optional<Client_Lock> client_lock;
 
    class Session: public joedb::asio::Server::Session
    {

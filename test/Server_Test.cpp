@@ -777,9 +777,9 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  {
   Memory_File file;
-  Writable_Journal_Client client(file);
+  Writable_Database_Client client(file);
   // Start with a soft checkpoint ahead of the last hard checkpoint.
-  client.transaction([](Writable_Journal &journal) {journal.comment("initial");});
+  client.transaction([](const Readable &, Writable &w) {w.comment("initial");});
   client.set_hard_checkpoint(true);
 
   Server server{logger, 100, 1, "hard_checkpoint.sock", client, std::chrono::seconds(0)};
@@ -793,6 +793,8 @@ namespace joedb
   server.stop();
 
   const int64_t pushed = Readonly_Journal(client_file).get_checkpoint();
+  ASSERT_EQ(client.get_database().get_tables().size(), 1ULL);
+  EXPECT_EQ(client.get_database().get_tables().begin()->second, "person");
   Readonly_Journal reopened(file);
   EXPECT_EQ(reopened.get_checkpoint(), pushed);
   EXPECT_EQ(reopened.get_hard_checkpoint(), pushed);
