@@ -69,7 +69,7 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  {
   if (locking)
-   throw Exception("error: locking an already locked session");
+   throw Session_Exception("error: locking an already locked session");
   else
   {
    if (!get_server().locked)
@@ -164,7 +164,14 @@ namespace joedb
        push_status = 't';
       }
 
-      unlock();
+      try
+      {
+       unlock();
+      }
+      catch (...)
+      {
+       get_server().fail(std::current_exception());
+      }
      }
     }
    );
@@ -252,7 +259,7 @@ namespace joedb
   co_await read_buffer(0, 13);
 
   if (buffer.read<std::array<char, 5>>() != Header::joedb)
-   throw Exception("handshake does not start by joedb");
+   throw Session_Exception("handshake does not start by joedb");
 
   const int64_t client_version = buffer.read<int64_t>();
   if (get_server().log_level > 0)
@@ -283,6 +290,8 @@ namespace joedb
   int64_t from = buffer.read<int64_t>();
   int64_t until = buffer.read<int64_t>();
 
+  if (from < 0 || until < 0)
+   throw Session_Exception("negative read position");
   if (until > get_server().client.get_journal_checkpoint())
    until = get_server().client.get_journal_checkpoint();
   if (from > until)
@@ -306,6 +315,9 @@ namespace joedb
 
   const std::chrono::milliseconds wait{buffer.read<int64_t>()};
   int64_t pull_checkpoint = buffer.read<int64_t>();
+
+  if (pull_checkpoint < 0)
+   throw Session_Exception("negative pull checkpoint");
 
   if (!get_server().client_lock)
    get_server().client.pull(); // ??? takes_time
@@ -362,8 +374,11 @@ namespace joedb
   const int64_t from = buffer.read<int64_t>();
   const int64_t until = buffer.read<int64_t>();
 
+  if (from < 0 || until < from)
+   throw Session_Exception("invalid push range");
+
   if (get_server().locked && !locking)
-   throw Exception("trying to push while someone else is locking");
+   throw Session_Exception("trying to push while someone else is locking");
   else if (!get_server().locked)
   {
    if (get_server().log_level > 2)

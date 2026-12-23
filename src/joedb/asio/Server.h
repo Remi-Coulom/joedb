@@ -2,7 +2,11 @@
 #define joedb_asio_Server_declared
 
 #include "joedb/error/Logger.h"
+#include "joedb/error/Exception.h"
 #include "joedb/journal/Buffer.h"
+
+#include <exception>
+#include <mutex>
 
 #include <boost/asio/thread_pool.hpp>
 #include <boost/asio/local/stream_protocol.hpp>
@@ -30,6 +34,15 @@ namespace joedb::asio
    boost::asio::local::stream_protocol::endpoint endpoint;
    boost::asio::local::stream_protocol::acceptor acceptor;
    boost::asio::signal_set interrupt_signals;
+
+   /// Only failures confined to the remote peer may end a single session.
+   class Session_Exception: public Exception
+   {
+    public:
+     using Exception::Exception;
+   };
+
+   void fail(std::exception_ptr error);
 
    class Session: public Logger
    {
@@ -65,6 +78,8 @@ namespace joedb::asio
 
   private:
    int64_t session_id = 0;
+   std::once_flag first_failure;
+   std::exception_ptr failure;
 
    boost::asio::awaitable<void> listener();
 

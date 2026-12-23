@@ -438,6 +438,40 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
+ TEST(Server, file_write_failure_stops_server)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  struct Write_Error {};
+  class Failing_File: public Memory_File
+  {
+   public:
+    bool fail = false;
+
+    void pwrite(const char *data, size_t size, int64_t offset) override
+    {
+     if (fail)
+      throw Write_Error();
+     Memory_File::pwrite(data, size, offset);
+    }
+  } file;
+
+  Writable_Journal_Client client(file);
+  Server server(logger, 0, 1, "write_failure.sock", client, std::chrono::seconds(0));
+  file.fail = true;
+  server.start();
+  Memory_File client_file;
+  {
+   Test_Client writer(client_file, server);
+   EXPECT_ANY_THROW(writer.transaction([](const Readable &, Writable &w)
+   {
+    w.comment("test");
+   }));
+  }
+  EXPECT_THROW(server.join(), Write_Error);
+  EXPECT_FALSE(server.is_started());
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
  TEST(Server, failed_push)
  ////////////////////////////////////////////////////////////////////////////
  {
@@ -736,6 +770,9 @@ namespace joedb
    Test_Local_Channel channel(server.server.get_endpoint_path());
    channel.write("joedb", 5);
   }
+  Memory_File file;
+  Test_Client client(file, server);
+  client.server_connection.ping();
  }
 
  ////////////////////////////////////////////////////////////////////////////

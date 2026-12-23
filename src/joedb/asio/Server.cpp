@@ -1,7 +1,7 @@
 #include "joedb/asio/Server.h"
 #include "joedb/error/Global_Logger.h"
 
-#include <boost/asio/detached.hpp>
+#include <boost/asio/redirect_error.hpp>
 #include <boost/asio/co_spawn.hpp>
 #include <boost/asio/read.hpp>
 #include <boost/asio/write.hpp>
@@ -41,12 +41,15 @@ namespace joedb::asio
   const size_t size
  )
  {
+  boost::system::error_code error;
   const size_t result = co_await boost::asio::async_read
   (
    socket,
    boost::asio::buffer(buffer.data + offset, size),
-   boost::asio::use_awaitable
+   boost::asio::redirect_error(boost::asio::use_awaitable, error)
   );
+  if (error)
+   throw Session_Exception(error.message());
 
   buffer.index = offset;
 
@@ -55,12 +58,15 @@ namespace joedb::asio
 
  boost::asio::awaitable<void> Server::Session::write_buffer()
  {
+  boost::system::error_code error;
   co_await boost::asio::async_write
   (
    socket,
    boost::asio::buffer(buffer.data, buffer.index),
-   boost::asio::use_awaitable
+   boost::asio::redirect_error(boost::asio::use_awaitable, error)
   );
+  if (error)
+   throw Session_Exception(error.message());
  }
 
  void Server::Session::log(beman::cstring_view message) noexcept
@@ -77,6 +83,15 @@ namespace joedb::asio
  }
 
  Server::Session::~Session() = default;
+
+ void Server::fail(std::exception_ptr error)
+ {
+  std::call_once(first_failure, [this, error]()
+  {
+   failure = error;
+   thread_pool.stop();
+  });
+ }
 
  boost::asio::awaitable<void> Server::listener()
  {
@@ -98,24 +113,33 @@ namespace joedb::asio
      std::exception_ptr exception_ptr
     )
     {
-     ending_session->cleanup();
-     if (log_level > 1)
-      ending_session->log("stop");
-     if (exception_ptr && log_level > 1)
+     if (exception_ptr)
      {
       try
       {
        std::rethrow_exception(exception_ptr);
       }
-      catch (const std::exception &e)
+      catch (const Session_Exception &e)
       {
        if (log_level > 1)
-        ending_session->log(std::string("exception: ") + e.what());
+        ending_session->log(e.what());
       }
       catch (...)
       {
+       fail(exception_ptr);
       }
      }
+
+     try
+     {
+      ending_session->cleanup();
+     }
+     catch (...)
+     {
+      fail(std::current_exception());
+     }
+     if (log_level > 1)
+      ending_session->log("stop");
     }
    );
   }
@@ -166,7 +190,11 @@ namespace joedb::asio
   (
    thread_pool,
    listener(),
-   boost::asio::detached
+   [this](std::exception_ptr error)
+   {
+    if (error)
+     fail(error);
+   }
   );
   started = true;
  }
@@ -181,8 +209,18 @@ namespace joedb::asio
  {
   thread_pool.join();
   started = false;
-  cleanup_after_join();
+  try
+  {
+   cleanup_after_join();
+  }
+  catch (...)
+  {
+   if (!failure)
+    failure = std::current_exception();
+  }
   std::remove(endpoint_path.c_str());
+  if (failure)
+   std::rethrow_exception(failure);
  }
 
  void Server::cleanup_after_join()

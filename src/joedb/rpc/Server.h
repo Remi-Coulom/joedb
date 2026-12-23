@@ -60,7 +60,7 @@ namespace joedb::rpc
       // Get procedure from id
       //
       if (id >= get_server().procedures.size())
-       throw Exception("bad procedure id");
+       throw Session_Exception("bad procedure id");
 
       auto &signature = get_server().signatures[id];
       auto &procedure = *get_server().procedures[id];
@@ -74,7 +74,7 @@ namespace joedb::rpc
       Memory_File file;
 
       if (until < int64_t(signature.prolog.size()) || until > get_server().max_message_size)
-       throw Exception("invalid size");
+       throw Session_Exception("invalid size");
 
       {
        std::string &data = file.get_data();
