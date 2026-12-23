@@ -11,6 +11,56 @@
 
 namespace joedb
 {
+ TEST(Client, lock_writes_to_database_and_journal)
+ {
+  Memory_File file;
+  {
+   Writable_Database_Client client(file);
+   Client_Lock lock(client);
+   lock.get_writable().create_table("person");
+   EXPECT_EQ(client.get_database().get_tables().size(), 1ULL);
+   lock.checkpoint_and_push_unlock();
+  }
+  Readonly_Database_Client reopened(file);
+  EXPECT_EQ(reopened.get_database().get_tables().size(), 1ULL);
+ }
+
+ TEST(Client, async_tail_writer)
+ {
+  Memory_File source;
+  Writable_Journal_Client producer(source);
+  producer.transaction([](Writable_Journal &journal) {journal.create_table("person");});
+
+  Memory_File target;
+  Writable_Database_Client client(target);
+  Client_Lock lock(client);
+  const int64_t from = client.get_journal_checkpoint();
+  const int64_t until = producer.get_journal_checkpoint();
+  const char *tail = source.get_data().data() + from;
+  const size_t size = size_t(until - from);
+
+  EXPECT_THROW(Client_Lock::Async_Tail_Writer(lock, from - 1), Exception);
+  {
+   Client_Lock::Async_Tail_Writer writer(lock, until);
+   writer.write(tail, 1);
+   EXPECT_THROW(writer.write(tail, size), Exception);
+   EXPECT_EQ(target.get_size(), from + 1);
+  }
+  EXPECT_EQ(client.get_journal_checkpoint(), from);
+  EXPECT_TRUE(client.get_database().get_tables().empty());
+
+  {
+   Client_Lock::Async_Tail_Writer writer(lock, until);
+   writer.write(tail, size - 1);
+   EXPECT_EQ(client.get_journal_checkpoint(), from);
+   writer.write(tail + size - 1, 1);
+   EXPECT_EQ(client.get_journal_checkpoint(), until);
+   EXPECT_EQ(client.get_database().get_tables().size(), 1ULL);
+   EXPECT_THROW(writer.write(tail, 1), Exception);
+  }
+  lock.checkpoint_and_push_unlock();
+ }
+
  TEST(Client, transaction_writes_enabled_markers_and_syncs)
  {
   class Synced_Memory_File: public Memory_File
@@ -472,7 +522,7 @@ namespace joedb
   Writable_Journal_Client client(client_file, connection);
 
   {
-   Writable_Journal_Client_Lock lock(client);
+   Client_Lock lock(client);
 
    // None of the commented-out blocks should compile
 
@@ -489,12 +539,12 @@ namespace joedb
   lock_copy = lock;
  #endif
 
-   lock.get_journal().comment("Hello");
-   lock.get_journal().soft_checkpoint();
+   lock.get_writable().comment("Hello");
+   lock.get_writable().soft_checkpoint();
    EXPECT_EQ(server_file.get_size(), 41);
    lock.checkpoint_and_push();
    EXPECT_EQ(server_file.get_size(), 48);
-   lock.get_journal().comment("Hi");
+   lock.get_writable().comment("Hi");
    EXPECT_EQ(server_file.get_size(), 48);
    lock.checkpoint_and_push_unlock();
   }
@@ -503,8 +553,8 @@ namespace joedb
 
   try
   {
-   Writable_Journal_Client_Lock lock(client);
-   lock.get_journal().comment("Bye");
+   Client_Lock lock(client);
+   lock.get_writable().comment("Bye");
    throw Exception("exception");
   }
   catch (...)

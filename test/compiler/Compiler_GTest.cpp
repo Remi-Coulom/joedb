@@ -860,6 +860,22 @@ TEST(Compiler, client)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+TEST(Compiler, client_lock_writable)
+/////////////////////////////////////////////////////////////////////////////
+{
+ joedb::Memory_File file;
+ {
+  test::Client client(file);
+  joedb::Client_Lock lock(client);
+  lock.get_writable().insert_into(joedb::Table_Id(2), joedb::Record_Id(1));
+  EXPECT_EQ(client.get_database().get_person_table().get_size(), 1ULL);
+  lock.checkpoint_and_push_unlock();
+ }
+ test::Readonly_Database reopened(file);
+ EXPECT_EQ(reopened.get_person_table().get_size(), 1ULL);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 TEST(Compiler, client_push)
 /////////////////////////////////////////////////////////////////////////////
 {
