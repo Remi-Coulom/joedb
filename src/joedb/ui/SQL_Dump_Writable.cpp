@@ -11,23 +11,23 @@ namespace joedb
  void SQL_Writable::write_type(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  switch(type.get_type_id())
+  switch (type.get_type_id())
   {
    case Type::Type_Id::null:
     out << "NULL";
-   break;
+    break;
 
    case Type::Type_Id::string:
     out << "TEXT";
-   break;
+    break;
 
    case Type::Type_Id::int32:
     out << "INTEGER";
-   break;
+    break;
 
    case Type::Type_Id::int64:
     out << "BIGINT";
-   break;
+    break;
 
    case Type::Type_Id::reference:
    {
@@ -38,27 +38,27 @@ namespace joedb
 
    case Type::Type_Id::boolean:
     out << "SMALLINT";
-   break;
+    break;
 
    case Type::Type_Id::float32:
     out << "REAL";
-   break;
+    break;
 
    case Type::Type_Id::float64:
     out << "REAL";
-   break;
+    break;
 
    case Type::Type_Id::int8:
     out << "SMALLINT";
-   break;
+    break;
 
    case Type::Type_Id::int16:
     out << "SMALLINT";
-   break;
+    break;
 
    case Type::Type_Id::blob:
     out << "BLOB";
-   break;
+    break;
   }
  }
 
@@ -73,7 +73,8 @@ namespace joedb
  void SQL_Writable::end_writing(int64_t position)
  ////////////////////////////////////////////////////////////////////////////
  {
-  out << "COMMIT; --checkpoint = " << position << '\n' << '\n';
+  out << "COMMIT; --checkpoint = " << position << '\n'
+      << '\n';
   out.flush();
  }
 
@@ -81,8 +82,7 @@ namespace joedb
  void SQL_Writable::create_table(const std::string &name)
  ////////////////////////////////////////////////////////////////////////////
  {
-  out << "CREATE TABLE \"" << name << "\"(" << id_field_name <<
-         ' ' << key_type << " PRIMARY KEY);\n";
+  out << "CREATE TABLE \"" << name << "\"(" << id_field_name << ' ' << key_type << " PRIMARY KEY);\n";
  }
 
  ////////////////////////////////////////////////////////////////////////////
@@ -95,10 +95,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::rename_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   out << "ALTER TABLE \"" << schema.get_table_name(table_id);
   out << "\" RENAME TO \"" << name << "\";\n";
@@ -107,11 +107,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::add_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name,
-  Type type
- )
+  (
+   Table_Id table_id,
+   const std::string &name,
+   Type type
+  )
  {
   out << "ALTER TABLE \"" << schema.get_table_name(table_id);
   out << "\" ADD \"" << name << "\" ";
@@ -130,11 +130,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::rename_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   out << "ALTER TABLE \"" << schema.get_table_name(table_id) << "\" RENAME COLUMN \"";
   out << schema.get_field_name(table_id, field_id) << "\" TO \"" << name << "\";\n";
@@ -199,7 +199,7 @@ namespace joedb
   out << " WHERE " << id_field_name << " = " << record_id << ";\n";
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void SQL_Writable::update_##type_id\
  (\
   Table_Id table_id,\
@@ -212,20 +212,21 @@ namespace joedb
   write_##type_id(out, value);\
   write_where(record_id);\
  }
- #define TYPE_MACRO_NO_STRING
- #define TYPE_MACRO_NO_BLOB
- #define TYPE_MACRO_NO_REFERENCE
- #define TYPE_MACRO_NO_BOOL
- #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_STRING
+#define TYPE_MACRO_NO_BLOB
+#define TYPE_MACRO_NO_REFERENCE
+#define TYPE_MACRO_NO_BOOL
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::update_boolean
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id,
-  const bool value)
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id,
+   const bool value
+  )
  {
   write_update(table_id, field_id);
   out << value;
@@ -235,11 +236,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::update_string
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id,
-  const std::string_view value)
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id,
+   const std::string_view value
+  )
  {
   write_update(table_id, field_id);
   write_sql_string(out, value);
@@ -249,11 +251,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::update_blob
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id,
-  Blob value)
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id,
+   Blob value
+  )
  {
   if (!blob_reader)
    out << "-- ";
@@ -271,12 +274,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void SQL_Writable::update_reference
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id,
-  Record_Id value
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id,
+   Record_Id value
+  )
  {
   write_update(table_id, field_id);
 

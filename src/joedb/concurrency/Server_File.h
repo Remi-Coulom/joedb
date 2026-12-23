@@ -30,8 +30,7 @@ namespace joedb
    void write_checkpoint();
 
   public:
-   Server_File
-   (
+   Server_File(
     const Connector &connector,
     Logger &logger = Logger::dummy_logger
    );
@@ -41,24 +40,21 @@ namespace joedb
    //
    int64_t raw_handshake(const Readonly_Journal &client_journal) override;
 
-   void check_matching_content
-   (
+   void check_matching_content(
     const Readonly_Journal &client_journal,
     Content_Check content_check,
     int64_t from,
     int64_t until
    ) override;
 
-   int64_t pull
-   (
+   int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
     std::chrono::milliseconds wait
    ) override;
 
-   int64_t push
-   (
+   int64_t push(
     const Readonly_Journal &client_journal,
     int64_t server_position,
     int64_t until_position,
@@ -70,7 +66,7 @@ namespace joedb
    //
    size_t pread(char *data, size_t size, int64_t offset) const override;
    void pwrite(const char *data, size_t size, int64_t offset) override;
-   int64_t get_size() const override {return tail_offset + tail.get_size();}
+   int64_t get_size() const override { return tail_offset + tail.get_size(); }
  };
 }
 

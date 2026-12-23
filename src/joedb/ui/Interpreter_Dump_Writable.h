@@ -17,8 +17,7 @@ namespace joedb
    void write_type(Type type);
 
   public:
-   Interpreter_Writable
-   (
+   Interpreter_Writable(
     std::ostream &out,
     const Database_Schema &schema,
     bool blob_wanted = true
@@ -29,22 +28,20 @@ namespace joedb
    {
    }
 
-   const char *get_name() const {return "dump";}
+   const char *get_name() const { return "dump"; }
 
    void soft_checkpoint() override;
 
    void create_table(const std::string &name) override;
    void drop_table(Table_Id table_id) override;
    void rename_table(Table_Id table_id, const std::string &name) override;
-   void add_field
-   (
+   void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type
    ) override;
    void drop_field(Table_Id table_id, Field_Id field_id) override;
-   void rename_field
-   (
+   void rename_field(
     Table_Id table_id,
     Field_Id field_id,
     const std::string &name
@@ -57,15 +54,13 @@ namespace joedb
    void insert_into(Table_Id table_id, Record_Id record_id) override;
    void delete_from(Table_Id table_id, Record_Id record_id) override;
 
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
@@ -73,7 +68,7 @@ namespace joedb
 
    void write_update(const char *command, Table_Id table_id, Record_Id record_id, Field_Id field_id);
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    void update_##type_id\
    (\
     Table_Id table_id,\
@@ -89,9 +84,9 @@ namespace joedb
     size_t size,\
     const type *value\
    ) override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-   bool wants_blob_data() const override {return blob_wanted;}
+   bool wants_blob_data() const override { return blob_wanted; }
    void on_blob(Blob blob) override;
    Blob write_blob(std::string_view data) override;
 
@@ -111,9 +106,8 @@ namespace joedb
    }
  };
 
- class Interpreter_Dump_Writable:
-  public Interpreter_Dump_Writable_Parent,
-  public Multiplexer
+ class Interpreter_Dump_Writable: public Interpreter_Dump_Writable_Parent,
+                                  public Multiplexer
  {
 
   public:

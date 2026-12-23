@@ -25,7 +25,7 @@ namespace joedb::rpc
    class Session: public joedb::asio::Server::Session
    {
     private:
-     Server &get_server() {return *(Server *)&server;}
+     Server &get_server() { return *(Server *)&server; }
 
      ////////////////////////////////////////////////////////////////////////
      boost::asio::awaitable<bool> handshake()
@@ -37,7 +37,7 @@ namespace joedb::rpc
       const bool correct_hash = hash == get_hash(get_server().signatures);
 
       buffer.index = 0;
-      buffer.write<char>(correct_hash ? 'H': 'h');
+      buffer.write<char>(correct_hash ? 'H' : 'h');
       buffer.write<int64_t>(id);
 
       if (get_server().log_level > 2)
@@ -84,8 +84,7 @@ namespace joedb::rpc
        int64_t remaining = until - file.get_size();
        while (remaining > 0)
        {
-        const size_t n = co_await read_buffer
-        (
+        const size_t n = co_await read_buffer(
          0,
          std::min(remaining, int64_t(buffer.size))
         );
@@ -147,10 +146,10 @@ namespace joedb::rpc
      ////////////////////////////////////////////////////////////////////////
      Session
      ////////////////////////////////////////////////////////////////////////
-     (
-      Server &server,
-      boost::asio::local::stream_protocol::socket &&socket
-     ):
+      (
+       Server &server,
+       boost::asio::local::stream_protocol::socket &&socket
+      ):
       joedb::asio::Server::Session(server, std::move(socket))
      {
      }
@@ -173,16 +172,16 @@ namespace joedb::rpc
        {
         case 'C':
          co_await call();
-        break;
+         break;
 
         case 'P':
          buffer.index = 1;
          co_await write_buffer();
-        break;
+         break;
 
         default:
          co_return;
-        break;
+         break;
        }
       }
      }
@@ -191,9 +190,9 @@ namespace joedb::rpc
    //////////////////////////////////////////////////////////////////////////
    std::unique_ptr<joedb::asio::Server::Session> new_session
    //////////////////////////////////////////////////////////////////////////
-   (
-    boost::asio::local::stream_protocol::socket &&socket
-   ) override
+    (
+     boost::asio::local::stream_protocol::socket &&socket
+    ) override
    {
     return std::make_unique<Session>(*this, std::move(socket));
    }
@@ -202,17 +201,16 @@ namespace joedb::rpc
    //////////////////////////////////////////////////////////////////////////
    Server
    //////////////////////////////////////////////////////////////////////////
-   (
-    Logger &logger,
-    int log_level,
-    int thread_count,
-    std::string endpoint_path,
-    const std::vector<Signature> &signatures,
-    const std::vector<Procedure *> &procedures,
-    int64_t max_message_size = 1 << 24
-   ):
-    joedb::asio::Server
     (
+     Logger &logger,
+     int log_level,
+     int thread_count,
+     std::string endpoint_path,
+     const std::vector<Signature> &signatures,
+     const std::vector<Procedure *> &procedures,
+     int64_t max_message_size = 1 << 24
+    ):
+    joedb::asio::Server(
      logger,
      log_level,
      thread_count,

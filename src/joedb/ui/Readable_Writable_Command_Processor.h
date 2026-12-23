@@ -12,8 +12,7 @@ namespace joedb
   private:
    Type parse_type(std::istream &in, std::ostream &out) const;
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,
@@ -21,8 +20,7 @@ namespace joedb
    ) override;
 
   public:
-   Readable_Writable_Command_Processor
-   (
+   Readable_Writable_Command_Processor(
     const Readable &readable,
     Writable &writable,
     Record_Id max_record_id

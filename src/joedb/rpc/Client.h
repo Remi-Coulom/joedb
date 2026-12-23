@@ -18,7 +18,7 @@ namespace joedb::rpc
  {
   private:
    Buffer<13> buffer;
-   Thread_Safe<Channel&> channel;
+   Thread_Safe<Channel &> channel;
    const std::vector<Signature> &signatures;
 
    int64_t session_id;
@@ -28,7 +28,7 @@ namespace joedb::rpc
     const SHA_256::Hash h = get_hash(signatures);
 
     {
-     Lock<Channel&> lock(channel);
+     Lock<Channel &> lock(channel);
      lock->write((const char *)h.data(), h.size() * sizeof h[0]);
      lock->read(buffer.data, 9);
     }
@@ -39,8 +39,8 @@ namespace joedb::rpc
     session_id = buffer.read<int64_t>();
    }
 
-   Thread_Safe<Channel&> &get_channel() override final {return channel;}
-   void locked_ping(Lock<Channel&> &lock) override final
+   Thread_Safe<Channel &> &get_channel() override final { return channel; }
+   void locked_ping(Lock<Channel &> &lock) override final
    {
     char c = 'P';
     lock->write(&c, 1);
@@ -56,8 +56,7 @@ namespace joedb::rpc
    }
 
   public:
-   Client
-   (
+   Client(
     Channel &channel,
     const std::vector<Signature> &signatures,
     std::chrono::milliseconds keep_alive_interval = std::chrono::milliseconds(0),
@@ -74,7 +73,7 @@ namespace joedb::rpc
 
    void call(int64_t procedure_id, Memory_File &file)
    {
-    Lock<Channel&> lock(channel);
+    Lock<Channel &> lock(channel);
 
     auto &signature = signatures[procedure_id];
 
@@ -128,7 +127,7 @@ namespace joedb::rpc
    {
     try
     {
-     Lock<Channel&> lock(channel);
+     Lock<Channel &> lock(channel);
      lock->write("Q", 1);
     }
     catch (...)

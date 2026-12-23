@@ -7,17 +7,17 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  {
   return size > 0 && size <= int64_t(max_buffer_size) &&
-         offset >= 0 && offset <= INT64_MAX - size;
+   offset >= 0 && offset <= INT64_MAX - size;
  }
 
  //////////////////////////////////////////////////////////////////////////
  size_t Readonly_Encoded_File::pread
  //////////////////////////////////////////////////////////////////////////
- (
-  char * const buffer,
-  const size_t size,
-  const int64_t offset
- ) const
+  (
+   char *const buffer,
+   const size_t size,
+   const int64_t offset
+  ) const
  {
   const int64_t start = offset;
   const int64_t end = offset + int64_t(size);
@@ -47,8 +47,7 @@ namespace joedb
       read_buffer.resize(read_buffer_size);
 
      decoded_buffer = db::encoded_file::id_of_buffer(Record_Id::null);
-     decoder.decode
-     (
+     decoder.decode(
       blob_reader.read_blob(db.get_data(b), max_buffer_size),
       read_buffer.data(),
       read_buffer_size
@@ -57,8 +56,7 @@ namespace joedb
      decoded_buffer = b;
     }
 
-    std::memcpy
-    (
+    std::memcpy(
      buffer + (intersection_start - start),
      read_buffer.data() + (intersection_start - b_start),
      size_t(intersection_end - intersection_start)
@@ -75,12 +73,12 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Readonly_Encoded_File::Readonly_Encoded_File
  //////////////////////////////////////////////////////////////////////////
- (
-  Decoder &decoder,
-  const db::encoded_file::Database &db,
-  const Abstract_File &blob_reader,
-  Open_Mode mode
- ):
+  (
+   Decoder &decoder,
+   const db::encoded_file::Database &db,
+   const Abstract_File &blob_reader,
+   Open_Mode mode
+  ):
   Abstract_File(mode),
   db(db),
   blob_reader(blob_reader),
@@ -92,11 +90,11 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Readonly_Encoded_File::Readonly_Encoded_File
  //////////////////////////////////////////////////////////////////////////
- (
-  Decoder &decoder,
-  const db::encoded_file::Database &db,
-  const Abstract_File &blob_reader
- ):
+  (
+   Decoder &decoder,
+   const db::encoded_file::Database &db,
+   const Abstract_File &blob_reader
+  ):
   Readonly_Encoded_File(decoder, db, blob_reader, Open_Mode::read_existing)
  {
  }

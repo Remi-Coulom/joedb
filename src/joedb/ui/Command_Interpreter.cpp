@@ -12,12 +12,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Command_Interpreter::after_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  int64_t line_number,
-  const std::string_view line,
-  const Exception *exception
- ) const
+  (
+   std::ostream &out,
+   int64_t line_number,
+   const std::string_view line,
+   const Exception *exception
+  ) const
  {
   if (exception)
   {
@@ -37,12 +37,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Command_Interpreter::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
+  (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
  {
   if (command.empty() || command[0] == '#') /////////////////////////////////
   {
@@ -95,11 +95,10 @@ General commands
 
    struct Recursion
    {
-    int &depth;
-    Recursion(int &depth_init): depth(depth_init) {++depth;}
-    ~Recursion() {--depth;}
-   }
-   recursion(recursion_depth);
+     int &depth;
+     Recursion(int &depth_init): depth(depth_init) { ++depth; }
+     ~Recursion() { --depth; }
+   } recursion(recursion_depth);
 
    constexpr int max_recursion_depth = 42;
 

@@ -5,9 +5,9 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  int64_t Pullonly_Journal_Connection::raw_handshake
  //////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal
- )
+  (
+   const Readonly_Journal &client_journal
+  )
  {
   return server_journal.get_checkpoint();
  }
@@ -15,15 +15,14 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  void Pullonly_Journal_Connection::check_matching_content
  //////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  Content_Check content_check,
-  int64_t from,
-  int64_t until
- )
- {
-  if
   (
+   const Readonly_Journal &client_journal,
+   Content_Check content_check,
+   int64_t from,
+   int64_t until
+  )
+ {
+  if (
    content_check == Content_Check::none || from >= until ||
    from >= server_journal.get_checkpoint()
   )
@@ -42,8 +41,7 @@ namespace joedb
   }
   else
   {
-   if
-   (
+   if (
     !client_journal.equal_to(server_journal, from, from + fast_size) ||
     !client_journal.equal_to(server_journal, until - fast_size, until)
    )
@@ -56,12 +54,12 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  int64_t Pullonly_Journal_Connection::pull
  //////////////////////////////////////////////////////////////////////////
- (
-  Lock_Action lock_action,
-  Data_Transfer data_transfer,
-  Writable_Journal &client_journal,
-  std::chrono::milliseconds wait
- )
+  (
+   Lock_Action lock_action,
+   Data_Transfer data_transfer,
+   Writable_Journal &client_journal,
+   std::chrono::milliseconds wait
+  )
  {
   if (bool(lock_action))
    throw Exception("Connected to a read-only journal: can't lock");
@@ -77,12 +75,12 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  int64_t Pullonly_Journal_Connection::push
  //////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  const int64_t from,
-  const int64_t until,
-  Unlock_Action unlock_action
- )
+  (
+   const Readonly_Journal &client_journal,
+   const int64_t from,
+   const int64_t until,
+   Unlock_Action unlock_action
+  )
  {
   throw Exception("Connected to a read-only journal: can't push");
  }
@@ -98,12 +96,12 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  int64_t Journal_Connection::pull
  //////////////////////////////////////////////////////////////////////////
- (
-  Lock_Action lock_action,
-  Data_Transfer data_transfer,
-  Writable_Journal &client_journal,
-  std::chrono::milliseconds wait
- )
+  (
+   Lock_Action lock_action,
+   Data_Transfer data_transfer,
+   Writable_Journal &client_journal,
+   std::chrono::milliseconds wait
+  )
  {
   if (bool(lock_action))
    get_journal().lock_pull();
@@ -119,12 +117,12 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  int64_t Journal_Connection::push
  //////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  const int64_t from,
-  const int64_t until,
-  Unlock_Action unlock_action
- )
+  (
+   const Readonly_Journal &client_journal,
+   const int64_t from,
+   const int64_t until,
+   Unlock_Action unlock_action
+  )
  {
   if (from != server_journal.get_checkpoint())
    throw Exception("push error: conflict");

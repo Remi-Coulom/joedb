@@ -33,8 +33,7 @@ namespace joedb
    std::unique_ptr<Abstract_File> file;
 
   public:
-   File_Parser
-   (
+   File_Parser(
     Open_Mode default_open_mode = Open_Mode::write_existing_or_create_new,
     bool default_only = false,
     bool include_shared = true,
@@ -48,7 +47,7 @@ namespace joedb
    }
 
    Abstract_File *parse(joedb::Logger &log, Arguments &arguments);
-   Abstract_File *get_file() const {return file.get();}
+   Abstract_File *get_file() const { return file.get(); }
    void print_help(std::ostream &out) const;
  };
 }

@@ -5,15 +5,15 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Multiplexer::Multiplexer
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::initializer_list<std::reference_wrapper<Writable>> initializer_list
- ):
+  (
+   std::initializer_list<std::reference_wrapper<Writable>> initializer_list
+  ):
   writables(initializer_list),
   start_index(0)
  {
  }
 
- #define MULTIPLEX(x) do {for (size_t i = start_index; i < writables.size(); i++) writables[i].get().x;} while(0)
+#define MULTIPLEX(x) do {for (size_t i = start_index; i < writables.size(); i++) writables[i].get().x;} while(0)
 
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::create_table(const std::string &name)
@@ -32,10 +32,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::rename_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   MULTIPLEX(rename_table(table_id, name));
  }
@@ -43,11 +43,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::add_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name,
-  Type type
- )
+  (
+   Table_Id table_id,
+   const std::string &name,
+   Type type
+  )
  {
   MULTIPLEX(add_field(table_id, name, type));
  }
@@ -55,10 +55,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::drop_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id
+  )
  {
   MULTIPLEX(drop_field(table_id, field_id));
  }
@@ -66,11 +66,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::rename_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   MULTIPLEX(rename_field(table_id, field_id, name));
  }
@@ -157,10 +157,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::insert_into
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   MULTIPLEX(insert_into(table_id, record_id));
  }
@@ -168,10 +168,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::delete_from
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   MULTIPLEX(delete_from(table_id, record_id));
  }
@@ -179,11 +179,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::insert_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   MULTIPLEX(insert_vector(table_id, record_id, size));
  }
@@ -191,16 +191,16 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::delete_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   MULTIPLEX(delete_vector(table_id, record_id, size));
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void Multiplexer::update_##type_id\
  (\
   Table_Id table_id,\
@@ -243,7 +243,7 @@ namespace joedb
   }\
   return result;\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  void Multiplexer::on_blob(Blob blob)
@@ -252,7 +252,7 @@ namespace joedb
   MULTIPLEX(on_blob(blob));
  }
 
- #undef MULTIPLEX
+#undef MULTIPLEX
 
  ////////////////////////////////////////////////////////////////////////////
  bool Multiplexer::wants_blob_data() const

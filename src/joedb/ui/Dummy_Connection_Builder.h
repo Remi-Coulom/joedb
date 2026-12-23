@@ -15,8 +15,7 @@ namespace joedb
     return "dummy";
    }
 
-   Connection *build
-   (
+   Connection *build(
     Logger &logger,
     Arguments &arguments,
     Abstract_File *file

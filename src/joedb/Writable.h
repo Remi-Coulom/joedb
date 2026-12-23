@@ -16,26 +16,24 @@ namespace joedb
  class Writable
  {
   public:
-   virtual int64_t get_position() const {return 0;}
+   virtual int64_t get_position() const { return 0; }
    virtual void start_writing(int64_t position) {}
    virtual void end_writing(int64_t position) {}
 
    virtual void soft_checkpoint() {}
-   virtual void hard_checkpoint() {soft_checkpoint();}
+   virtual void hard_checkpoint() { soft_checkpoint(); }
 
    virtual void create_table(const std::string &name) {}
    virtual void drop_table(Table_Id table_id) {}
    virtual void rename_table(Table_Id table_id, const std::string &name) {}
 
-   virtual void add_field
-   (
+   virtual void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type
    ) {}
    virtual void drop_field(Table_Id table_id, Field_Id field_id) {}
-   virtual void rename_field
-   (
+   virtual void rename_field(
     Table_Id table_id,
     Field_Id field_id,
     const std::string &name
@@ -50,21 +48,19 @@ namespace joedb
    virtual void insert_into(Table_Id table_id, Record_Id record_id) {}
    virtual void delete_from(Table_Id table_id, Record_Id record_id) {}
 
-   virtual void insert_vector
-   (
+   virtual void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) = 0;
 
-   virtual void delete_vector
-   (
+   virtual void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) = 0;
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    virtual void update_##type_id\
    (\
     Table_Id table_id,\
@@ -72,9 +68,9 @@ namespace joedb
     Field_Id field_id,\
     return_type value\
    );
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    virtual void update_vector_##type_id\
    (\
     Table_Id table_id,\
@@ -104,11 +100,11 @@ namespace joedb
    {\
     return (const_cast<Writable *>(this))->get_own_##type_id##_storage(table_id, record_id, field_id, capacity);\
    }
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
    virtual void on_blob(Blob blob) {}
-   virtual bool wants_blob_data() const {return false;}
-   virtual Blob write_blob(std::string_view data) {return Blob();}
+   virtual bool wants_blob_data() const { return false; }
+   virtual Blob write_blob(std::string_view data) { return Blob(); }
 
    virtual ~Writable() = default;
  };
@@ -119,8 +115,7 @@ namespace joedb
  class Dummy_Writable: public Writable
  {
   public:
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
@@ -128,8 +123,7 @@ namespace joedb
    {
    }
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
@@ -144,8 +138,7 @@ namespace joedb
  class Loop_Writable: public Writable
  {
   public:
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
@@ -154,8 +147,7 @@ namespace joedb
     Writable::insert_vector(table_id, record_id, size);
    }
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size

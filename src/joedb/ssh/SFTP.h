@@ -14,7 +14,7 @@ namespace joedb
   ///////////////////////////////////////////////////////////////////////////
   {
    private:
-    static char const * const error_message[];
+    static char const *const error_message[];
 
    protected:
     const sftp_session sftp;

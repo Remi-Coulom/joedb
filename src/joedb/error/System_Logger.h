@@ -14,7 +14,7 @@
 
 #include "joedb/JOEDB_INCLUDE.h"
 
-#include JOEDB_INCLUDE(JOEDB_SYSTEM_LOGGER,h)
+#include JOEDB_INCLUDE(JOEDB_SYSTEM_LOGGER, h)
 
 namespace joedb
 {

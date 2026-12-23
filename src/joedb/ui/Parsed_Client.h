@@ -36,8 +36,7 @@ namespace joedb
    std::unique_ptr<Client> client;
 
   public:
-   Parsed_Client
-   (
+   Parsed_Client(
     Logger &logger,
     Open_Mode default_open_mode,
     DB_Type default_db_type,
@@ -45,8 +44,8 @@ namespace joedb
     std::ostream &out
    );
 
-   Client *get() {return client.get();}
-   bool has_file() const {return file_parser.get_file() != nullptr;}
+   Client *get() { return client.get(); }
+   bool has_file() const { return file_parser.get_file() != nullptr; }
 
    void print_help(std::ostream &out) const
    {

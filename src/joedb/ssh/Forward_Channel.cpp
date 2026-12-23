@@ -33,8 +33,7 @@ namespace joedb::ssh
  size_t Forward_Channel::read_some(char *data, size_t size)
  ///////////////////////////////////////////////////////////////////////////
  {
-  const int result = ssh_channel_read_timeout
-  (
+  const int result = ssh_channel_read_timeout(
    channel,
    data,
    uint32_t(size),
@@ -54,17 +53,15 @@ namespace joedb::ssh
  ///////////////////////////////////////////////////////////////////////////
  Forward_Channel::Forward_Channel
  ///////////////////////////////////////////////////////////////////////////
- (
-  Session &session,
-  const char *remote_host,
-  uint16_t remote_port
- ):
+  (
+   Session &session,
+   const char *remote_host,
+   uint16_t remote_port
+  ):
   Forward_Channel_Allocation(session)
  {
-  session.check_result
-  (
-   ssh_channel_open_forward
-   (
+  session.check_result(
+   ssh_channel_open_forward(
     channel,
     remote_host,
     remote_port,
@@ -77,16 +74,14 @@ namespace joedb::ssh
  ///////////////////////////////////////////////////////////////////////////
  Forward_Channel::Forward_Channel
  ///////////////////////////////////////////////////////////////////////////
- (
-  Session &session,
-  const char *remote_path
- ):
+  (
+   Session &session,
+   const char *remote_path
+  ):
   Forward_Channel_Allocation(session)
  {
-  session.check_result
-  (
-   ssh_channel_open_forward_unix
-   (
+  session.check_result(
+   ssh_channel_open_forward_unix(
     channel,
     remote_path,
     "", // unused parameter
@@ -95,4 +90,3 @@ namespace joedb::ssh
   );
  }
 }
-

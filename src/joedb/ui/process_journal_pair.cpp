@@ -8,15 +8,14 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int process_journal_pair
  ////////////////////////////////////////////////////////////////////////////
- (
-  Arguments &arguments,
-  std::ostream &err,
-  void (*process)(Readonly_Journal &, Writable_Journal &, int64_t checkpoint)
- )
+  (
+   Arguments &arguments,
+   std::ostream &err,
+   void (*process)(Readonly_Journal &, Writable_Journal &, int64_t checkpoint)
+  )
  {
   const bool ignore_header = arguments.has_flag("ignore_header");
-  const int64_t until = arguments.get_option<int64_t>
-  (
+  const int64_t until = arguments.get_option<int64_t>(
    "until",
    "checkpoint",
    0
@@ -32,10 +31,8 @@ namespace joedb
 
   File input_file(input.c_str(), Open_Mode::read_existing);
 
-  Readonly_Journal input_journal
-  (
-   Journal_Construction_Lock
-   (
+  Readonly_Journal input_journal(
+   Journal_Construction_Lock(
     input_file,
     ignore_header ? Recovery::ignore_header : Recovery::none
    )

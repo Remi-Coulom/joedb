@@ -13,11 +13,10 @@ namespace joedb
  class Connection_Builder
  {
   public:
-   virtual const char *get_name() const {return "";}
-   virtual std::string get_parameters_description() const {return "";}
+   virtual const char *get_name() const { return ""; }
+   virtual std::string get_parameters_description() const { return ""; }
 
-   virtual Connection *build
-   (
+   virtual Connection *build(
     Logger &logger,
     Arguments &arguments,
     Abstract_File *file

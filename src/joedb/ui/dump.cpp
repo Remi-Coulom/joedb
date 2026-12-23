@@ -64,8 +64,7 @@ namespace joedb
 
     size_t size = 0;
 
-    while
-    (
+    while (
      record_id + size < table_size &&
      db.is_used(tid, record_id + size)
     )
@@ -92,16 +91,16 @@ namespace joedb
       switch (db.get_field_type(tid, fid).get_type_id())
       {
        case Type::Type_Id::null:
-       break;
+        break;
 
-       #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
        case Type::Type_Id::type_id:\
         writable.update_##type_id\
         (\
          mapped_tid, record_id, mapped_fid, db.get_##type_id(tid, record_id, fid)\
         );\
        break;
-       #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
       }
      }
     }
@@ -120,8 +119,7 @@ namespace joedb
 
    for (Record_Id record_id{0}; record_id < table_size;)
    {
-    while
-    (
+    while (
      record_id < table_size &&
      !freedom_keeper.is_used(record_id)
     )
@@ -131,8 +129,7 @@ namespace joedb
 
     size_t size = 0;
 
-    while
-    (
+    while (
      record_id + size < table_size &&
      freedom_keeper.is_used(record_id + size)
     )
@@ -149,12 +146,12 @@ namespace joedb
     {
      for (const auto &[fid, fname]: db.get_fields(tid))
      {
-      switch(db.get_field_type(tid, fid).get_type_id())
+      switch (db.get_field_type(tid, fid).get_type_id())
       {
        case Type::Type_Id::null:
-       break;
+        break;
 
-       #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
        case Type::Type_Id::type_id:\
        {\
         const type &value = db.get_##type_id(tid, record_id, fid);\
@@ -164,7 +161,7 @@ namespace joedb
          writable.update_##type_id(tid, record_id, fid, value);\
        }\
        break;
-       #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
       }
      }
     }

@@ -15,7 +15,7 @@ namespace joedb
  /// @ingroup interpreted
  class Table
  {
-  friend class Database_Schema;
+   friend class Database_Schema;
 
   private:
    std::map<Field_Id, Field> fields;
@@ -44,9 +44,9 @@ namespace joedb
    }
 
   public:
-   const Freedom_Keeper &get_freedom() const {return freedom;}
+   const Freedom_Keeper &get_freedom() const { return freedom; }
 
-   const std::map<Field_Id, Field> &get_fields() const {return fields;}
+   const std::map<Field_Id, Field> &get_fields() const { return fields; }
    Field_Id find_field(const std::string &name) const;
    void add_field(const std::string &name, const Type &type);
    void drop_field(Field_Id field_id);
@@ -56,9 +56,9 @@ namespace joedb
    void insert_vector(Record_Id record_id, size_t size);
    void delete_vector(Record_Id record_id, size_t size);
 
-   size_t get_storage_capacity() const {return freedom.size();}
+   size_t get_storage_capacity() const { return freedom.size(); }
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    return_type get_##type_id(Record_Id rid, Field_Id fid) const\
    {\
     return find_field_from_id(fid)->second.get_##type_id(rid);\
@@ -92,7 +92,7 @@ namespace joedb
    {\
     return const_cast<Table *>(this)->get_own_##type_id##_storage(record_id, field_id);\
    }
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
  };
 }
 

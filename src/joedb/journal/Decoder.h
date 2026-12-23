@@ -9,8 +9,7 @@ namespace joedb
  class Decoder
  {
   public:
-   virtual void decode
-   (
+   virtual void decode(
     const std::string_view encoded,
     char *decoded,
     size_t decoded_size

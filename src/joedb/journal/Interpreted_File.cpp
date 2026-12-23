@@ -12,8 +12,7 @@ namespace joedb
 
   if (!interpreter.is_last_line_empty())
   {
-   throw joedb::Exception
-   (
+   throw joedb::Exception(
     "Interpreted_File: last line of joedbi file must be empty"
    );
   }
@@ -48,11 +47,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  size_t Abstract_Interpreted_File::pread
  ////////////////////////////////////////////////////////////////////////////
- (
-  char *data,
-  size_t size,
-  int64_t offset
- ) const
+  (
+   char *data,
+   size_t size,
+   int64_t offset
+  ) const
  {
   return memory_file.pread(data, size, offset);
  }
@@ -60,11 +59,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Abstract_Interpreted_File::pwrite
  ////////////////////////////////////////////////////////////////////////////
- (
-  const char *buffer,
-  size_t size,
-  int64_t offset
- )
+  (
+   const char *buffer,
+   size_t size,
+   int64_t offset
+  )
  {
   memory_file.pwrite(buffer, size, offset);
 

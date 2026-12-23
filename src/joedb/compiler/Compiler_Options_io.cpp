@@ -15,15 +15,15 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void parse_compiler_options
  /////////////////////////////////////////////////////////////////////////////
- (
-  std::istream &in,
-  Compiler_Options &compiler_options,
-  std::ostream &err
- )
+  (
+   std::istream &in,
+   Compiler_Options &compiler_options,
+   std::ostream &err
+  )
  {
   std::string line;
 
-  while(std::getline(in, line))
+  while (std::getline(in, line))
   {
    std::istringstream iss(line);
    std::string command;

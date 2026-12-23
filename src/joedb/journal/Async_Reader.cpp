@@ -5,11 +5,11 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Async_Reader::Async_Reader
  //////////////////////////////////////////////////////////////////////////
- (
-  const Abstract_File &file,
-  int64_t start,
-  int64_t end
- ):
+  (
+   const Abstract_File &file,
+   int64_t start,
+   int64_t end
+  ):
   file(file),
   end(end),
   current(start),
@@ -30,8 +30,7 @@ namespace joedb
 
   while (size > 0)
   {
-   const size_t actually_read = file.pread
-   (
+   const size_t actually_read = file.pread(
     buffer + total_read,
     size,
     current

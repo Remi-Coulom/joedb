@@ -14,8 +14,7 @@
 
 namespace joedb
 {
- inline int push
- (
+ inline int push(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -25,15 +24,13 @@ namespace joedb
   Parsed_Logger logger(arguments);
 
   const bool follow = arguments.has_flag("follow");
-  const int64_t until_checkpoint = arguments.get_option<int64_t>
-  (
+  const int64_t until_checkpoint = arguments.get_option<int64_t>(
    "until",
    "checkpoint",
    std::numeric_limits<int64_t>::max()
   );
 
-  Parsed_Client parsed_client
-  (
+  Parsed_Client parsed_client(
    logger.get(),
    Open_Mode::read_existing,
    Parsed_Client::DB_Type::none,
@@ -57,8 +54,7 @@ namespace joedb
 
    logger.get().log("joedb_push invoked with --follow: waiting for data");
 
-   while
-   (
+   while (
     client.get_connection_checkpoint() < until_checkpoint &&
     interruptible_sleep(std::chrono::seconds(1))
    )

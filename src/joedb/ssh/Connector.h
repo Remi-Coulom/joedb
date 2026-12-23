@@ -9,15 +9,14 @@ namespace joedb::ssh
  class Session_And_Channel: public Session, public Forward_Channel
  {
   public:
-   Session_And_Channel
-   (
+   Session_And_Channel(
     const std::string &user,
     const std::string &host,
     const unsigned port,
     const int verbosity,
-    const char * const b64_key,
-    const char * const passphrase,
-    const char * const remote_path,
+    const char *const b64_key,
+    const char *const passphrase,
+    const char *const remote_path,
     const bool trust_host
    ):
     Session(user, host, port, verbosity, b64_key, passphrase, nullptr, trust_host),
@@ -40,8 +39,7 @@ namespace joedb::ssh
    const bool trust_host;
 
   public:
-   Connector
-   (
+   Connector(
     std::string user,
     std::string host,
     const unsigned port,
@@ -64,8 +62,7 @@ namespace joedb::ssh
 
    std::unique_ptr<Channel> new_channel() const override
    {
-    return std::make_unique<Session_And_Channel>
-    (
+    return std::make_unique<Session_And_Channel>(
      user,
      host,
      port,

@@ -7,8 +7,8 @@ namespace joedb::generator
 {
  struct Procedure
  {
-  std::string name;
-  std::string schema;
+   std::string name;
+   std::string schema;
  };
 }
 

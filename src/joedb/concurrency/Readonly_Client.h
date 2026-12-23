@@ -16,8 +16,7 @@ namespace joedb
  class Readonly_Client: protected Readonly_Journal, public Client
  {
   public:
-   Readonly_Client
-   (
+   Readonly_Client(
     Abstract_File &file,
     Connection &connection = Connection::dummy,
     Content_Check content_check = Content_Check::fast,
@@ -32,8 +31,7 @@ namespace joedb
     Client::push(get_connection_checkpoint(), Unlock_Action::keep_locked);
    }
 
-   int64_t pull
-   (
+   int64_t pull(
     std::chrono::milliseconds wait = std::chrono::milliseconds(0)
    ) override
    {
@@ -51,7 +49,13 @@ namespace joedb
 
    ~Readonly_Client() override
    {
-    try {connection.unlock();} catch (...) {}
+    try
+    {
+     connection.unlock();
+    }
+    catch (...)
+    {
+    }
    }
  };
 }

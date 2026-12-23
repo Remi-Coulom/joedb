@@ -6,8 +6,7 @@
 
 namespace joedb
 {
- std::string get_error_message
- (
+ std::string get_error_message(
   const char *condition,
   const char *full_file,
   const char *function,

@@ -51,10 +51,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  const std::string &Readable::get_field_name
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id
- ) const
+  (
+   Table_Id table_id,
+   Field_Id field_id
+  ) const
  {
   try
   {
@@ -80,10 +80,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  bool Readable::is_used
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- ) const
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  ) const
  {
   return get_freedom(table_id).is_used(record_id);
  }

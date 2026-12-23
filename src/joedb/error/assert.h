@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <string>
 
-#define JOEDB_CHECK(x,e) do\
+#define JOEDB_CHECK(x, e) do\
 {\
  if (!(x))\
   throw e(joedb::get_error_message(#x, __FILE__, __func__, __LINE__));\
@@ -13,7 +13,7 @@
 
 /// assertion tested in debug mode
 /// @ingroup error
-#if defined (NDEBUG) && !defined(JOEDB_FUZZING)
+#if defined(NDEBUG) && !defined(JOEDB_FUZZING)
 #define JOEDB_DEBUG_ASSERT(x)
 #else
 #define JOEDB_DEBUG_ASSERT(x) JOEDB_CHECK(x, joedb::Assertion_Failure)
@@ -25,8 +25,7 @@
 
 namespace joedb
 {
- std::string get_error_message
- (
+ std::string get_error_message(
   const char *condition,
   const char *file,
   const char *function,

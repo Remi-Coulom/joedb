@@ -7,9 +7,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Writable_Database_h::Writable_Database_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Writable_Database.h", options)
  {
  }
@@ -66,7 +66,6 @@ namespace joedb::generator
    void initialize();
 )RRR";
 
-
   if (!options.get_custom_names().empty())
   {
    out << R"RRR(
@@ -106,7 +105,7 @@ namespace joedb::generator
 
   if (options.has_single_row())
   {
-   out <<"\n   void create_table(const std::string &name) override;\n";
+   out << "\n   void create_table(const std::string &name) override;\n";
   }
 
   out << R"RRR(
@@ -300,7 +299,7 @@ namespace joedb::generator
     out << "   {\n";
     out << "    internal_update_" << tname << "__" << fname;
 
-    out <<  "(record.get_record_id(), ";
+    out << "(record.get_record_id(), ";
     if (type.get_type_id() == Type::Type_Id::string)
      out << "std::move(";
     out << "field_value_of_" << fname;

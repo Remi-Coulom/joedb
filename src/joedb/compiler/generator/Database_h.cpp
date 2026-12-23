@@ -7,9 +7,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Database_h::Database_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Database.h", options)
  {
  }
@@ -17,10 +17,10 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  void Database_h::write_index_parameters
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const Compiler_Options::Index &index
- )
+  (
+   std::ostream &out,
+   const Compiler_Options::Index &index
+  )
  {
   const Database_Schema &db = options.get_db();
   for (size_t i = 0; i < index.field_ids.size(); i++)
@@ -114,9 +114,9 @@ namespace joedb::generator
   {
    out << "\n  struct data_of_" << tname;
 
-   out <<"\n  {\n";
+   out << "\n  {\n";
    if (db.get_freedom(tid).get_used_count() > Record_Id{0})
-    out <<"   Field_Id current_field_id = Field_Id(0);\n";
+    out << "   Field_Id current_field_id = Field_Id(0);\n";
 
    std::vector<std::string> fields;
 
@@ -142,7 +142,7 @@ namespace joedb::generator
     }
    }
 
-  out << R"RRR(
+   out << R"RRR(
    joedb::Freedom_Keeper freedom_keeper;
 
    size_t size() const {return freedom_keeper.size();}
@@ -169,7 +169,7 @@ namespace joedb::generator
   out << "  friend class Readable;\n";
 
   for (const auto &[tid, tname]: tables)
-   out << "  friend class container_of_"  << tname << ";\n";
+   out << "  friend class container_of_" << tname << ";\n";
 
   for (const auto &index: options.get_indices())
    if (!index.unique)
@@ -180,7 +180,8 @@ namespace joedb::generator
    template<typename E = joedb::Exception>
    static void throw_exception(std::string_view message)
    {
-    std::string s(")RRR" << namespace_string(options.get_name_space()) << R"RRR(: ");
+    std::string s(")RRR"
+      << namespace_string(options.get_name_space()) << R"RRR(: ");
     s += message;
     throw E(s);
    }
@@ -604,7 +605,6 @@ namespace joedb::generator
    out << "   {\n";
    out << "    friend class container_of_" << tname << ";\n";
    out << "    private:\n";
-
 
    out << "     const joedb::Freedom_Keeper *fk;\n"; // must use pointer for copy constructor
    out << "     Record_Id index;\n";

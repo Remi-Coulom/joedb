@@ -49,62 +49,62 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  void Generator::write_type
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  Type type,
-  Type_Usage usage
- )
+  (
+   std::ostream &out,
+   Type type,
+   Type_Usage usage
+  )
  {
   switch (type.get_type_id())
   {
    case Type::Type_Id::null:
     out << "void";
-   break;
+    break;
 
    case Type::Type_Id::reference:
     out << "id_of_" << options.db.get_table_name(type.get_table_id());
-   break;
+    break;
 
    case Type::Type_Id::string:
     switch (usage)
     {
      case Type_Usage::return_value:
       out << "const std::string &";
-     break;
+      break;
 
      case Type_Usage::lookup_value:
       out << "std::string_view";
-     break;
+      break;
 
      case Type_Usage::storage:
      case Type_Usage::setter_value:
       out << "std::string";
-     break;
+      break;
     }
-   break;
+    break;
 
-   #define TYPE_MACRO(storage_tt, return_tt, type_id, read, write)\
+#define TYPE_MACRO(storage_tt, return_tt, type_id, read, write)\
    case Type::Type_Id::type_id:\
     if (usage == Type_Usage::storage)\
      out << #storage_tt;\
     else\
      out << #return_tt;\
    break;
-   #define TYPE_MACRO_NO_REFERENCE
-   #define TYPE_MACRO_NO_STRING
-   #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#define TYPE_MACRO_NO_STRING
+#include "joedb/TYPE_MACRO.h"
   }
  }
 
  ////////////////////////////////////////////////////////////////////////////
  void Generator::write_tuple_type
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const Compiler_Options::Index &index,
-  bool reference,
-  Type_Usage usage
- )
+  (
+   std::ostream &out,
+   const Compiler_Options::Index &index,
+   bool reference,
+   Type_Usage usage
+  )
  {
   if (index.field_ids.size() > 1)
   {
@@ -115,8 +115,7 @@ namespace joedb::generator
     if (i > 0)
      out << ", ";
 
-    const Type &type = options.db.get_field_type
-    (
+    const Type &type = options.db.get_field_type(
      index.table_id,
      index.field_ids[i]
     );
@@ -130,8 +129,7 @@ namespace joedb::generator
   {
    if (!reference)
    {
-    write_type
-    (
+    write_type(
      out,
      options.db.get_field_type(index.table_id, index.field_ids[0]),
      usage
@@ -143,19 +141,19 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  // type arrays
  ////////////////////////////////////////////////////////////////////////////
- #define STRINGIFY(X) #X
- #define EXPAND_AND_STRINGIFY(X) STRINGIFY(X)
+#define STRINGIFY(X) #X
+#define EXPAND_AND_STRINGIFY(X) STRINGIFY(X)
 
  ////////////////////////////////////////////////////////////////////////////
  const char *Generator::get_type_string(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  static constexpr char const * const types[] =
-  {
-   nullptr,
-  #define TYPE_MACRO(a, b, type_id, d, e) EXPAND_AND_STRINGIFY(type_id),
-  #include "joedb/TYPE_MACRO.h"
-  };
+  static constexpr char const *const types[] =
+   {
+    nullptr,
+#define TYPE_MACRO(a, b, type_id, d, e) EXPAND_AND_STRINGIFY(type_id),
+#include "joedb/TYPE_MACRO.h"
+   };
 
   return types[int(type.get_type_id())];
  }
@@ -164,12 +162,12 @@ namespace joedb::generator
  const char *Generator::get_cpp_type_string(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  static char const * const cpp_types[] =
-  {
-   nullptr,
-  #define TYPE_MACRO(a, type, c, d, e) EXPAND_AND_STRINGIFY(type),
-  #include "joedb/TYPE_MACRO.h"
-  };
+  static char const *const cpp_types[] =
+   {
+    nullptr,
+#define TYPE_MACRO(a, type, c, d, e) EXPAND_AND_STRINGIFY(type),
+#include "joedb/TYPE_MACRO.h"
+   };
 
   return cpp_types[int(type.get_type_id())];
  }
@@ -178,27 +176,27 @@ namespace joedb::generator
  const char *Generator::get_storage_type_string(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  static char const * const storage_types[] =
-  {
-   nullptr,
-  #define TYPE_MACRO(storage, b, c, d, e) EXPAND_AND_STRINGIFY(storage),
-  #include "joedb/TYPE_MACRO.h"
-  };
+  static char const *const storage_types[] =
+   {
+    nullptr,
+#define TYPE_MACRO(storage, b, c, d, e) EXPAND_AND_STRINGIFY(storage),
+#include "joedb/TYPE_MACRO.h"
+   };
 
   return storage_types[int(type.get_type_id())];
  }
 
- #undef EXPAND_AND_STRINGIFY
- #undef STRINGIFY
+#undef EXPAND_AND_STRINGIFY
+#undef STRINGIFY
 
  ////////////////////////////////////////////////////////////////////////////
  Generator::Generator
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::string dir_name,
-  std::string file_name,
-  const Compiler_Options &options
- ):
+  (
+   std::string dir_name,
+   std::string file_name,
+   const Compiler_Options &options
+  ):
   dir_name(std::move(dir_name)),
   file_name(std::move(file_name)),
   options(options)
@@ -215,10 +213,9 @@ namespace joedb::generator
    std::string(dir_name);
 
   write_source_code(dir_string, file_name, [&](std::ostream &out)
-  {
+                    {
    write_initial_comment(out);
-   write(out);
-  });
+   write(out); });
  }
 
  ////////////////////////////////////////////////////////////////////////////

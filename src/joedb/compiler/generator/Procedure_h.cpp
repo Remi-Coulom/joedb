@@ -3,8 +3,7 @@
 
 namespace joedb::generator
 {
- Procedure_h::Procedure_h
- (
+ Procedure_h::Procedure_h(
   const Compiler_Options &options,
   const Compiler_Options &parent_options
  ):
@@ -27,7 +26,6 @@ namespace joedb::generator
 #include "Writable_Database.h"
 
 )RRR";
-
 
   namespace_open(out, options.get_name_space());
 

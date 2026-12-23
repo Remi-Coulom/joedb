@@ -13,11 +13,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  int write_json
  /////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const Readable &db,
-  bool base64
- )
+  (
+   std::ostream &out,
+   const Readable &db,
+   bool base64
+  )
  {
   int result = JSON_Error::ok;
 
@@ -81,7 +81,7 @@ namespace joedb
       switch (type.get_type_id())
       {
        case Type::Type_Id::null:
-       break;
+        break;
 
        case Type::Type_Id::reference:
        {
@@ -114,7 +114,7 @@ namespace joedb
        }
        break;
 
-       #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
        case Type::Type_Id::type_id:\
        {\
         const auto x = db.get_##type_id(tid, record_id, fid);\
@@ -127,24 +127,24 @@ namespace joedb
          write_##type_id(out, x);\
        }\
        break;
-       #define TYPE_MACRO_NO_REFERENCE
-       #define TYPE_MACRO_NO_STRING
-       #define TYPE_MACRO_NO_BLOB
-       #define TYPE_MACRO_NO_INT
-       #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#define TYPE_MACRO_NO_STRING
+#define TYPE_MACRO_NO_BLOB
+#define TYPE_MACRO_NO_INT
+#include "joedb/TYPE_MACRO.h"
 
-       #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
        case Type::Type_Id::type_id:\
        {\
         const auto x = db.get_##type_id(tid, record_id, fid);\
         write_##type_id(out, x);\
        }\
        break;
-       #define TYPE_MACRO_NO_REFERENCE
-       #define TYPE_MACRO_NO_STRING
-       #define TYPE_MACRO_NO_BLOB
-       #define TYPE_MACRO_NO_FLOAT
-       #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#define TYPE_MACRO_NO_STRING
+#define TYPE_MACRO_NO_BLOB
+#define TYPE_MACRO_NO_FLOAT
+#include "joedb/TYPE_MACRO.h"
       }
      }
     }
@@ -163,11 +163,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  int write_json_string
  /////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const std::string_view s,
-  bool base64
- )
+  (
+   std::ostream &out,
+   const std::string_view s,
+   bool base64
+  )
  {
   if (base64)
   {

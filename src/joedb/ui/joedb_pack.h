@@ -9,8 +9,7 @@
 
 namespace joedb
 {
- inline void pack_process
- (
+ inline void pack_process(
   Readonly_Journal &input,
   Writable_Journal &output,
   int64_t checkpoint
@@ -19,8 +18,7 @@ namespace joedb
   pack(input, output);
  }
 
- inline int pack
- (
+ inline int pack(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,

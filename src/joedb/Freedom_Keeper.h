@@ -27,13 +27,13 @@ namespace joedb
    Record_Id *next_p;
    Record_Id *previous_p;
 
-   uint8_t &is_free_f(Record_Id id) {return is_free_p[to_underlying(id)];}
-   Record_Id &next_f(Record_Id id) {return next_p[to_underlying(id)];}
-   Record_Id &previous_f(Record_Id id) {return previous_p[to_underlying(id)];}
+   uint8_t &is_free_f(Record_Id id) { return is_free_p[to_underlying(id)]; }
+   Record_Id &next_f(Record_Id id) { return next_p[to_underlying(id)]; }
+   Record_Id &previous_f(Record_Id id) { return previous_p[to_underlying(id)]; }
 
-   uint8_t is_free_f(Record_Id id) const {return is_free_p[to_underlying(id)];}
-   Record_Id next_f(Record_Id id) const {return next_p[to_underlying(id)];}
-   Record_Id previous_f(Record_Id id) const {return previous_p[to_underlying(id)];}
+   uint8_t is_free_f(Record_Id id) const { return is_free_p[to_underlying(id)]; }
+   Record_Id next_f(Record_Id id) const { return next_p[to_underlying(id)]; }
+   Record_Id previous_f(Record_Id id) const { return previous_p[to_underlying(id)]; }
 
    Record_Id freedom_size;
 
@@ -50,7 +50,7 @@ namespace joedb
     previous_p = previous_v.data() + 2;
    }
 
-   List_Data() {resize_vector(Record_Id{0});}
+   List_Data() { resize_vector(Record_Id{0}); }
    List_Data(const List_Data &) = delete;
    List_Data &operator=(const List_Data &) = delete;
  };
@@ -73,18 +73,18 @@ namespace joedb
     previous_f(free_list) = free_list;
    }
 
-   Record_Id get_used_count() const {return used_count;}
-   Record_Id get_size() const {return freedom_size;}
-   size_t size() const {return size_t(freedom_size);}
-   Record_Id get_first_free() const {return next_f(free_list);}
-   Record_Id get_first_used() const {return next_f(used_list);}
-   Record_Id get_next(const Record_Id index) const {return next_f(index);}
-   Record_Id get_previous(const Record_Id index) const {return previous_f(index);}
+   Record_Id get_used_count() const { return used_count; }
+   Record_Id get_size() const { return freedom_size; }
+   size_t size() const { return size_t(freedom_size); }
+   Record_Id get_first_free() const { return next_f(free_list); }
+   Record_Id get_first_used() const { return next_f(used_list); }
+   Record_Id get_next(const Record_Id index) const { return next_f(index); }
+   Record_Id get_previous(const Record_Id index) const { return previous_f(index); }
    bool is_used(Record_Id index) const
    {
     return index.is_not_null() && index < freedom_size && !is_free_f(index);
    }
-   bool is_free(Record_Id index) const {return !is_used(index);}
+   bool is_free(Record_Id index) const { return !is_used(index); }
 
    bool is_free_vector(Record_Id index, size_t size) const
    {
@@ -104,8 +104,7 @@ namespace joedb
 
    bool is_used_vector(Record_Id index, size_t size) const
    {
-    if
-    (
+    if (
      index.is_null() ||
      index > freedom_size ||
      size > size_t(freedom_size) - size_t(index)
@@ -121,7 +120,7 @@ namespace joedb
     return true;
    }
 
-   bool is_dense() const {return freedom_size == used_count;}
+   bool is_dense() const { return freedom_size == used_count; }
 
    //////////////////////////////////////////////////////////////////////////
    Record_Id get_free_record()
@@ -154,7 +153,7 @@ namespace joedb
    //////////////////////////////////////////////////////////////////////////
    void resize(const Record_Id new_size)
    {
-    while(get_size() < new_size)
+    while (get_size() < new_size)
      push_back();
    }
 
@@ -223,9 +222,9 @@ namespace joedb
    Record_Id free_size{0};
 
   public:
-   Record_Id get_used_count() const {return used_size;}
-   Record_Id get_size() const {return free_size;}
-   size_t size() const {return size_t(free_size);}
+   Record_Id get_used_count() const { return used_size; }
+   Record_Id get_size() const { return free_size; }
+   size_t size() const { return size_t(free_size); }
 
    Record_Id get_first_free() const
    {
@@ -308,13 +307,12 @@ namespace joedb
 
    bool is_used_vector(Record_Id index, size_t size) const
    {
-    return
-     index.is_not_null() &&
+    return index.is_not_null() &&
      index <= used_size &&
      size <= size_t(used_size) - size_t(index);
    }
 
-   bool is_dense() const {return true;}
+   bool is_dense() const { return true; }
 
    Record_Id get_free_record()
    {
@@ -323,7 +321,7 @@ namespace joedb
     return used_size;
    }
 
-   Record_Id push_back() {return ++free_size - 1;}
+   Record_Id push_back() { return ++free_size - 1; }
 
    void resize(Record_Id size)
    {
@@ -400,20 +398,20 @@ namespace joedb
 
   public:
 #define SWITCH(f) (dense ? dfk.f : lfk.f)
-   Record_Id get_used_count() const {return SWITCH(get_used_count());}
-   Record_Id get_size() const {return SWITCH(get_size());}
-   size_t size() const {return SWITCH(size());}
+   Record_Id get_used_count() const { return SWITCH(get_used_count()); }
+   Record_Id get_size() const { return SWITCH(get_size()); }
+   size_t size() const { return SWITCH(size()); }
 
-   Record_Id get_first_free() const {return get_next(free_list);}
-   Record_Id get_first_used() const {return get_next(used_list);}
-   Record_Id get_last_free() const {return get_previous(free_list);}
-   Record_Id get_last_used() const {return get_previous(used_list);}
+   Record_Id get_first_free() const { return get_next(free_list); }
+   Record_Id get_first_used() const { return get_next(used_list); }
+   Record_Id get_last_free() const { return get_previous(free_list); }
+   Record_Id get_last_used() const { return get_previous(used_list); }
 
-   Record_Id get_next(Record_Id index) const {return SWITCH(get_next(index));}
-   Record_Id get_previous(Record_Id index) const {return SWITCH(get_previous(index));}
-   bool is_used(Record_Id index) const {return SWITCH(is_used(index));}
-   bool is_free(Record_Id index) const {return !is_used(index);}
-   bool is_dense() const {return dense;}
+   Record_Id get_next(Record_Id index) const { return SWITCH(get_next(index)); }
+   Record_Id get_previous(Record_Id index) const { return SWITCH(get_previous(index)); }
+   bool is_used(Record_Id index) const { return SWITCH(is_used(index)); }
+   bool is_free(Record_Id index) const { return !is_used(index); }
+   bool is_dense() const { return dense; }
 
    bool is_used_vector(Record_Id index, size_t size) const
    {
@@ -425,10 +423,10 @@ namespace joedb
     return SWITCH(is_free_vector(index, size));
    }
 
-   Record_Id get_free_record() {return SWITCH(get_free_record());}
-   Record_Id push_back() {return SWITCH(push_back());}
-   void resize(Record_Id new_size) {SWITCH(resize(new_size));}
-   void resize(size_t new_size) {resize(Record_Id(new_size));}
+   Record_Id get_free_record() { return SWITCH(get_free_record()); }
+   Record_Id push_back() { return SWITCH(push_back()); }
+   void resize(Record_Id new_size) { SWITCH(resize(new_size)); }
+   void resize(size_t new_size) { resize(Record_Id(new_size)); }
 #undef SWITCH
 
    void use(Record_Id index)

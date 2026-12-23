@@ -17,8 +17,7 @@ namespace joedb
     return std::string(decoded);
    }
 
-   void decode
-   (
+   void decode(
     std::string_view encoded,
     char *decoded,
     size_t decoded_size

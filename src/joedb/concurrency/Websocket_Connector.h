@@ -15,8 +15,7 @@ namespace joedb
    const std::string path;
 
   public:
-   Websocket_Connector
-   (
+   Websocket_Connector(
     std::string host,
     std::string port,
     std::string path

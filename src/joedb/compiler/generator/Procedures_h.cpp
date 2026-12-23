@@ -5,8 +5,7 @@
 
 namespace joedb::generator
 {
- Procedures_h::Procedures_h
- (
+ Procedures_h::Procedures_h(
   const Compiler_Options &options,
   const std::vector<Procedure> &procedures
  ):
@@ -48,17 +47,22 @@ namespace joedb::generator
    const auto &schema = procedure.schema;
 
    out << R"RRR(
-   class )RRR" << name << R"RRR(: public )RRR" << schema << R"RRR(::Procedure
+   class )RRR"
+       << name << R"RRR(: public )RRR" << schema << R"RRR(::Procedure
    {
     private:
-     void execute()RRR" << schema << R"RRR(::Writable_Database &message) const override
+     void execute()RRR"
+       << schema << R"RRR(::Writable_Database &message) const override
      {
-      service.)RRR" << name << R"RRR((message);
+      service.)RRR"
+       << name << R"RRR((message);
      }
 
     public:
-     )RRR" << name << R"RRR((Service &service): )RRR" << schema << R"RRR(::Procedure(service) {}
-   } )RRR" << name << R"RRR(;
+     )RRR"
+       << name << R"RRR((Service &service): )RRR" << schema << R"RRR(::Procedure(service) {}
+   } )RRR"
+       << name << R"RRR(;
 )RRR";
   }
 

@@ -31,7 +31,7 @@ namespace joedb
       line << std::fixed << std::setprecision(1);
       const int width = int(std::to_string(total).size());
       line << std::setw(width) << done << " / " << total << ' ';
-      line << std::setw(5) << 100.0f*float(done)/float(total) << '%';
+      line << std::setw(5) << 100.0f * float(done) / float(total) << '%';
 
       if (done > 0)
       {
@@ -83,10 +83,10 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Progress_Bar::Progress_Bar
  //////////////////////////////////////////////////////////////////////////
- (
-  const int64_t total,
-  Logger &logger
- ):
+  (
+   const int64_t total,
+   Logger &logger
+  ):
   total(total),
   done(0),
   printed(0),

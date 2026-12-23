@@ -33,10 +33,10 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  ids_h::ids_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options,
-  const Compiler_Options *parent_options
- ):
+  (
+   const Compiler_Options &options,
+   const Compiler_Options *parent_options
+  ):
   Generator(".", "ids.h", options),
   parent_options(parent_options)
  {

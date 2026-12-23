@@ -17,8 +17,7 @@ namespace joedb
 
    void throw_last_error(const char *action, const char *file_name) const
    {
-    sftp.throw_error
-    (
+    sftp.throw_error(
      (std::string(action) + ' ' + std::string(file_name) + ": ").c_str()
     );
    }
@@ -47,7 +46,7 @@ namespace joedb
    }
 
    SFTP_File(const SFTP_File &) = delete;
-   SFTP_File& operator=(const SFTP_File &) = delete;
+   SFTP_File &operator=(const SFTP_File &) = delete;
 
    size_t pread(char *data, size_t size, int64_t offset) const override
    {

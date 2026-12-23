@@ -11,8 +11,7 @@ namespace joedb
  class Writable_Journal: public Readonly_Journal, public Writable
  {
   private:
-   void generic_update
-   (
+   void generic_update(
     Table_Id table_id,
     Record_Id record_id,
     Field_Id field_id,
@@ -40,9 +39,9 @@ namespace joedb
 
    int64_t ahead_of_checkpoint() const noexcept;
 
-   void flush() override {file_buffer.flush();}
+   void flush() override { file_buffer.flush(); }
 
-   int64_t get_position() const override {return file_buffer.get_position();}
+   int64_t get_position() const override { return file_buffer.get_position(); }
    void start_writing(int64_t position) override;
    void end_writing(int64_t position) override;
 
@@ -55,27 +54,23 @@ namespace joedb
    void create_table(const std::string &name) override;
    void drop_table(Table_Id table_id) override;
 
-   void rename_table
-   (
+   void rename_table(
     Table_Id table_id,
     const std::string &name
    ) override;
 
-   void add_field
-   (
+   void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type
    ) override;
 
-   void drop_field
-   (
+   void drop_field(
     Table_Id table_id,
     Field_Id field_id
    ) override;
 
-   void rename_field
-   (
+   void rename_field(
     Table_Id table_id,
     Field_Id field_id,
     const std::string &name
@@ -89,21 +84,19 @@ namespace joedb
    void insert_into(Table_Id table_id, Record_Id record_id) override;
    void delete_from(Table_Id table_id, Record_Id record_id) override;
 
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   #define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
+#define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
    void update_##type_id\
    (\
     Table_Id table_id,\
@@ -119,9 +112,9 @@ namespace joedb
     size_t size,\
     const type *value\
    ) override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-   bool wants_blob_data() const override {return true;}
+   bool wants_blob_data() const override { return true; }
    Blob write_blob(std::string_view data) override;
 
    Async_Writer get_async_tail_writer()

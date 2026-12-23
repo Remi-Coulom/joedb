@@ -8,7 +8,7 @@
 
 namespace joedb
 {
- #define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
+#define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
  static type safe_read_##type_id(std::istream &in)\
  {\
   const type value = joedb::read_##type_id(in);\
@@ -16,41 +16,41 @@ namespace joedb
    throw Exception("failed parsing value");\
   return value;\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  void Data_Manipulation_Command_Processor::update_value
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::istream &in,
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id
- )
+  (
+   std::istream &in,
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id
+  )
  {
-  switch(readable.get_field_type(table_id, field_id).get_type_id())
+  switch (readable.get_field_type(table_id, field_id).get_type_id())
   {
    case Type::Type_Id::null:
     throw Exception("bad field");
 
-   #define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
+#define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
    case Type::Type_Id::type_id:\
    {\
     const type value = safe_read_##type_id(in);\
     writable.update_##type_id(table_id, record_id, field_id, value);\
    }\
    break;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
   }
  }
 
  ////////////////////////////////////////////////////////////////////////////
  void Data_Manipulation_Command_Processor::insert_into
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::istream &parameters,
-  bool append
- )
+  (
+   std::istream &parameters,
+   bool append
+  )
  {
   const Table_Id table_id = parse_table(parameters, readable);
   Record_Id record_id = Record_Id::null;
@@ -73,15 +73,14 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Data_Manipulation_Command_Processor::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
- {
-  const Status status = Readable_Command_Processor::process_command
   (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
+ {
+  const Status status = Readable_Command_Processor::process_command(
    command,
    parameters,
    in,
@@ -163,13 +162,13 @@ namespace joedb
     throw Exception("vector is too big");
    else if (size > 0)
    {
-    switch(readable.get_field_type(table_id, field_id).get_type_id())
+    switch (readable.get_field_type(table_id, field_id).get_type_id())
     {
      case Type::Type_Id::null:
       throw Exception("bad field");
-     break;
+      break;
 
-     #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
      case Type::Type_Id::type_id:\
      {\
       std::vector<type> v(size);\
@@ -178,7 +177,7 @@ namespace joedb
       writable.update_vector_##type_id(table_id, record_id, field_id, size, v.data());\
      }\
      break;
-     #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
     }
    }
   }

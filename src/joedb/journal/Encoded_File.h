@@ -24,8 +24,7 @@ namespace joedb
    void flush_write_buffer() const;
 
   public:
-   Encoded_File
-   (
+   Encoded_File(
     Codec &codec,
     db::encoded_file::Writable_Database &db
    );

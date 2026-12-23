@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Readonly_Client_h::Readonly_Client_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Readonly_Client.h", options)
  {
  }
@@ -61,7 +61,6 @@ namespace joedb::generator
    const Database &get_database() const {return db;}
  };
 )RRR";
-
 
   namespace_close(out, options.get_name_space());
   namespace_include_guard_close(out);

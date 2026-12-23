@@ -23,14 +23,12 @@ namespace joedb
   }
   else if (lock.size > 0)
   {
-   if
-   (
+   if (
     lock.size > checkpoint_position &&
     lock.recovery != Recovery::overwrite
    )
    {
-    throw Exception
-    (
+    throw Exception(
      "Checkpoint (" + std::to_string(checkpoint_position) +
      ") is smaller than file size (" + std::to_string(lock.size) +
      "). This file may contain an aborted transaction. "
@@ -46,8 +44,7 @@ namespace joedb
     {
      const int64_t fixed = neg(checkpoint_position);
 
-     file.pwrite
-     (
+     file.pwrite(
       reinterpret_cast<const char *>(&fixed),
       sizeof(fixed),
       int64_t(sizeof(fixed)) * i
@@ -62,10 +59,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  int64_t Writable_Journal::pull_from
  /////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &journal,
-  const int64_t until
- )
+  (
+   const Readonly_Journal &journal,
+   const int64_t until
+  )
  {
   if (checkpoint_position < until)
   {
@@ -116,8 +113,7 @@ namespace joedb
   const int next_soft_index = soft_index ^ 1;
   const int64_t soft = neg(position);
 
-  file.pwrite
-  (
+  file.pwrite(
    reinterpret_cast<const char *>(&soft),
    sizeof(soft),
    int64_t(sizeof(soft)) * (2 * (hard_index ^ 1) + next_soft_index)
@@ -141,8 +137,7 @@ namespace joedb
   const int next_hard_index = hard_index ^ 1;
   const int64_t offset = int64_t(sizeof(position)) * (2 * next_hard_index);
 
-  file.pwrite
-  (
+  file.pwrite(
    reinterpret_cast<const char *>(&position),
    sizeof(position),
    offset
@@ -150,8 +145,7 @@ namespace joedb
 
   file.sync();
 
-  file.pwrite
-  (
+  file.pwrite(
    reinterpret_cast<const char *>(&position),
    sizeof(position),
    offset + int64_t(sizeof(position))
@@ -196,10 +190,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::rename_table
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   file_buffer.write<operation_t>(operation_t::rename_table);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -209,11 +203,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::add_field
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name,
-  Type type
- )
+  (
+   Table_Id table_id,
+   const std::string &name,
+   Type type
+  )
  {
   file_buffer.write<operation_t>(operation_t::add_field);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -226,10 +220,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::drop_field
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id
+  )
  {
   file_buffer.write<operation_t>(operation_t::drop_field);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -239,11 +233,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::rename_field
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   file_buffer.write<operation_t>(operation_t::rename_field);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -285,10 +279,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::insert_into
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   if (table_id == table_of_last_operation &&
       record_id == record_of_last_operation + 1)
@@ -309,10 +303,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::delete_from
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   file_buffer.write<operation_t>(operation_t::delete_from);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -322,11 +316,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::insert_vector
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   file_buffer.write<operation_t>(operation_t::insert_vector);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -340,11 +334,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::delete_vector
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   file_buffer.write<operation_t>(operation_t::delete_vector);
   file_buffer.compact_write<>(to_underlying(table_id));
@@ -355,15 +349,14 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Writable_Journal::generic_update
  /////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id,
-  operation_t operation
- )
- {
-  if
   (
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id,
+   operation_t operation
+  )
+ {
+  if (
    table_id == table_of_last_operation &&
    record_id == record_of_last_operation
   )
@@ -376,8 +369,7 @@ namespace joedb
    file_buffer.compact_write<>(to_underlying(field_id));
    field_of_last_update = field_id;
   }
-  else if
-  (
+  else if (
    table_id == table_of_last_operation &&
    record_id == record_of_last_operation + 1 &&
    field_id == field_of_last_update
@@ -402,7 +394,7 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
- #define TYPE_MACRO(type, return_type, type_id, R, write_method)\
+#define TYPE_MACRO(type, return_type, type_id, R, write_method)\
  void Writable_Journal::update_##type_id\
  (\
   Table_Id table_id,\
@@ -445,7 +437,7 @@ namespace joedb
   else\
    file_buffer.write_data(reinterpret_cast<const char *>(value), size * sizeof(type));\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  /////////////////////////////////////////////////////////////////////////////
  Blob Writable_Journal::write_blob(std::string_view data)
@@ -483,8 +475,7 @@ namespace joedb
  void Writable_Journal::touch()
  /////////////////////////////////////////////////////////////////////////////
  {
-  file.pwrite
-  (
+  file.pwrite(
    Header::joedb.data(),
    Header::joedb.size(),
    offsetof(Header, signature)

@@ -11,18 +11,17 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Abstract_File::full_pread
  ////////////////////////////////////////////////////////////////////////////
- (
-  char *data,
-  const size_t size,
-  const int64_t offset
- ) const
+  (
+   char *data,
+   const size_t size,
+   const int64_t offset
+  ) const
  {
   size_t result = 0;
 
   while (result < size)
   {
-   const size_t read_count = pread
-   (
+   const size_t read_count = pread(
     data + result,
     size - result,
     offset + int64_t(result)
@@ -38,11 +37,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Abstract_File::copy_to
  ////////////////////////////////////////////////////////////////////////////
- (
-  Abstract_File &destination,
-  const int64_t start,
-  const int64_t size
- ) const
+  (
+   Abstract_File &destination,
+   const int64_t start,
+   const int64_t size
+  ) const
  {
   Default_Buffer buffer;
 
@@ -71,19 +70,18 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  bool Abstract_File::equal_to
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Abstract_File &destination,
-  const int64_t from,
-  const int64_t until
- ) const
+  (
+   const Abstract_File &destination,
+   const int64_t from,
+   const int64_t until
+  ) const
  {
   Default_Buffer buffer;
   Default_Buffer destination_buffer;
 
   for (int64_t current = from; current < until;)
   {
-   const size_t n0 = pread
-   (
+   const size_t n0 = pread(
     buffer.data(),
     size_t(std::min(int64_t(buffer.size()), until - current)),
     current
@@ -93,8 +91,7 @@ namespace joedb
 
    while (n1 < n0)
    {
-    const size_t n = destination.pread
-    (
+    const size_t n = destination.pread(
      destination_buffer.data() + n1,
      n0 - n1,
      current + int64_t(n1)
@@ -112,8 +109,7 @@ namespace joedb
    if (n0 == 0)
     reading_past_end_of_file();
 
-   const int diff = std::memcmp
-   (
+   const int diff = std::memcmp(
     buffer.data(),
     destination_buffer.data(),
     n0
@@ -139,8 +135,7 @@ namespace joedb
  std::string Abstract_File::read_blob(Blob blob, int64_t max_size) const
  ////////////////////////////////////////////////////////////////////////////
  {
-  if
-  (
+  if (
    blob.get_position() < 0 ||
    blob.get_size() < 0 ||
    blob.get_size() > max_size

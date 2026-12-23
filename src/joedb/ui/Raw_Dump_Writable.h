@@ -21,15 +21,13 @@ namespace joedb
    void create_table(const std::string &name) override;
    void drop_table(Table_Id table_id) override;
    void rename_table(Table_Id table_id, const std::string &name) override;
-   void add_field
-   (
+   void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type
    ) override;
    void drop_field(Table_Id table_id, Field_Id field_id) override;
-   void rename_field
-   (
+   void rename_field(
     Table_Id table_id,
     Field_Id field_id,
     const std::string &name
@@ -42,21 +40,19 @@ namespace joedb
    void insert_into(Table_Id table_id, Record_Id record_id) override;
    void delete_from(Table_Id table_id, Record_Id record_id) override;
 
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    void update_##type_id\
    (\
     Table_Id table_id,\
@@ -72,9 +68,9 @@ namespace joedb
     size_t size,\
     const type *value\
    ) override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-   bool wants_blob_data() const override {return true;}
+   bool wants_blob_data() const override { return true; }
    Blob write_blob(std::string_view data) override;
 
    ~Raw_Dump_Writable();

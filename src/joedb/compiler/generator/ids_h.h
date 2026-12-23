@@ -14,8 +14,7 @@ namespace joedb::generator
    void write_hashing(std::ostream &out);
 
   public:
-   ids_h
-   (
+   ids_h(
     const Compiler_Options &options,
     const Compiler_Options *parent_options
    );

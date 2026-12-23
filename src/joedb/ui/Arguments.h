@@ -16,15 +16,15 @@ namespace joedb
  {
   private:
    const int argc;
-   const char * const * const argv;
+   const char *const *const argv;
 
    struct Argument
    {
-    beman::cstring_view s;
-    beman::cstring_view option;
-    bool used;
+     beman::cstring_view s;
+     beman::cstring_view option;
+     bool used;
 
-    Argument(const char *argv);
+     Argument(const char *argv);
    };
 
    std::vector<Argument> args;
@@ -33,33 +33,32 @@ namespace joedb
 
    struct Option
    {
-    beman::cstring_view name;
-    beman::cstring_view parameter;
-    const std::vector<const char *> *labels = nullptr;
-    const size_t default_index = 0;
+     beman::cstring_view name;
+     beman::cstring_view parameter;
+     const std::vector<const char *> *labels = nullptr;
+     const size_t default_index = 0;
 
-    Option(beman::cstring_view parameter):
-     parameter(parameter)
-    {
-    }
+     Option(beman::cstring_view parameter):
+      parameter(parameter)
+     {
+     }
 
-    Option(beman::cstring_view name, beman::cstring_view parameter):
-     name(name),
-     parameter(parameter)
-    {
-    }
+     Option(beman::cstring_view name, beman::cstring_view parameter):
+      name(name),
+      parameter(parameter)
+     {
+     }
 
-    Option
-    (
-     beman::cstring_view name,
-     const std::vector<const char *> &labels,
-     size_t default_index
-    ):
-     name(name),
-     labels(&labels),
-     default_index(default_index)
-    {
-    }
+     Option(
+      beman::cstring_view name,
+      const std::vector<const char *> &labels,
+      size_t default_index
+     ):
+      name(name),
+      labels(&labels),
+      default_index(default_index)
+     {
+     }
    };
 
    std::vector<Option> options;
@@ -68,29 +67,26 @@ namespace joedb
    beman::cstring_view use_index();
 
   public:
-   Arguments(int argc, const char * const *argv);
-   Arguments(): Arguments(0, nullptr) {missing_arg = true;}
+   Arguments(int argc, const char *const *argv);
+   Arguments(): Arguments(0, nullptr) { missing_arg = true; }
 
-   bool has_flag(const char * name);
+   bool has_flag(const char *name);
 
-   beman::cstring_view get_string_option
-   (
-    const char * name,
-    const char * description,
-    const char * default_string
+   beman::cstring_view get_string_option(
+    const char *name,
+    const char *description,
+    const char *default_string
    );
 
-   size_t get_enum_option
-   (
-    const char * name,
+   size_t get_enum_option(
+    const char *name,
     const std::vector<const char *> &labels,
     size_t default_index
    );
 
-   template<typename T> T get_option
-   (
-    const char * name,
-    const char * description,
+   template<typename T> T get_option(
+    const char *name,
+    const char *description,
     T default_value
    )
    {
@@ -116,10 +112,9 @@ namespace joedb
     return default_value;
    }
 
-   template<typename T = beman::cstring_view> T next_option
-   (
-    const char * name,
-    const char * description,
+   template<typename T = beman::cstring_view> T next_option(
+    const char *name,
+    const char *description,
     T default_value
    )
    {
@@ -146,17 +141,17 @@ namespace joedb
    }
 
    beman::cstring_view get_next();
-   beman::cstring_view get_next(const char * parameter);
+   beman::cstring_view get_next(const char *parameter);
    bool peek(beman::cstring_view s);
-   void add_parameter(const char * parameter);
+   void add_parameter(const char *parameter);
    std::ostream &print_help(std::ostream &out) const;
-   bool has_error() const {return missing() || get_remaining_count();}
+   bool has_error() const { return missing() || get_remaining_count(); }
 
-   int get_remaining_count() const {return int(args.size() - index);}
-   int get_index() const {return int(index);}
-   bool missing() const {return missing_arg;}
-   size_t size() const {return args.size();}
-   beman::cstring_view operator[](size_t i) const {return args[i].s;}
+   int get_remaining_count() const { return int(args.size() - index); }
+   int get_index() const { return int(index); }
+   bool missing() const { return missing_arg; }
+   size_t size() const { return args.size(); }
+   beman::cstring_view operator[](size_t i) const { return args[i].s; }
  };
 }
 

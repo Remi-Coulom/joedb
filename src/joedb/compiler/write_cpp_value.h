@@ -9,8 +9,7 @@ namespace joedb
 {
  class Readable;
 
- void write_cpp_value
- (
+ void write_cpp_value(
   std::ostream &out,
   const Readable &readable,
   Table_Id table_id,

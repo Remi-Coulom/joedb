@@ -9,22 +9,22 @@ namespace joedb
  void Raw_Dump_Writable::write_type(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  switch(type.get_type_id())
+  switch (type.get_type_id())
   {
    case Type::Type_Id::null:
     out << "null";
-   break;
+    break;
 
-   #define TYPE_MACRO(type, return_type, type_id, read, write)\
+#define TYPE_MACRO(type, return_type, type_id, read, write)\
    case Type::Type_Id::type_id:\
     out << #type_id;\
    break;
-   #define TYPE_MACRO_NO_REFERENCE
-   #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#include "joedb/TYPE_MACRO.h"
 
    case Type::Type_Id::reference:
     out << "references " << type.get_table_id();
-   break;
+    break;
   }
  }
 
@@ -47,10 +47,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Raw_Dump_Writable::rename_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   out << "rename_table " << table_id << ' ';
   write_string(out, name);
@@ -58,8 +58,7 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
- void Raw_Dump_Writable::add_field
- (
+ void Raw_Dump_Writable::add_field(
   Table_Id table_id,
   const std::string &name,
   Type type
@@ -83,11 +82,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Raw_Dump_Writable::rename_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   out << "rename_field " << table_id << ' ';
   out << field_id << ' ';
@@ -145,11 +144,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Raw_Dump_Writable::insert_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   out << "insert_vector " << table_id << ' ';
   out << record_id << ' ' << size << '\n';
@@ -158,17 +157,17 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Raw_Dump_Writable::delete_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   out << "delete_vector " << table_id << ' ';
   out << record_id << ' ' << size << '\n';
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void Raw_Dump_Writable::update_##type_id\
  (\
   Table_Id table_id,\
@@ -203,7 +202,7 @@ namespace joedb
   }\
   out << '\n';\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  Blob Raw_Dump_Writable::write_blob(std::string_view data)

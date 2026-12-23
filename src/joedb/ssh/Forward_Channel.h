@@ -21,9 +21,8 @@ namespace joedb::ssh
  };
 
  /// @ingroup concurrency
- class Forward_Channel:
-  public Forward_Channel_Allocation,
-  public joedb::Channel
+ class Forward_Channel: public Forward_Channel_Allocation,
+                        public joedb::Channel
  {
   private:
    size_t write_some(const char *data, size_t size) override;
@@ -31,15 +30,13 @@ namespace joedb::ssh
    std::chrono::milliseconds timeout = std::chrono::minutes{30};
 
   public:
-   Forward_Channel
-   (
+   Forward_Channel(
     Session &session,
     const char *remote_host,
     uint16_t remote_port
    );
 
-   Forward_Channel
-   (
+   Forward_Channel(
     Session &session,
     const char *remote_path
    );

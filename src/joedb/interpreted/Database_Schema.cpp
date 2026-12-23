@@ -9,10 +9,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database_Schema::check_identifier
  ////////////////////////////////////////////////////////////////////////////
- (
-  const char *message,
-  const std::string &name
- )
+  (
+   const char *message,
+   const std::string &name
+  )
  {
   if (!is_identifier(name))
   {
@@ -21,28 +21,27 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
- const Table& Database_Schema::get_table
+ const Table &Database_Schema::get_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id
- ) const
+  (
+   Table_Id table_id
+  ) const
  {
   return (const_cast<Database_Schema *>(this))->get_table(table_id);
  }
 
  ////////////////////////////////////////////////////////////////////////////
- Table& Database_Schema::get_table
+ Table &Database_Schema::get_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id
- )
+  (
+   Table_Id table_id
+  )
  {
   const auto it = tables.find(table_id);
 
   if (it == tables.end())
   {
-   throw Exception
-   (
+   throw Exception(
     "get_table: invalid table_id: " + std::to_string(to_underlying(table_id))
    );
   }
@@ -53,9 +52,9 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  const std::map<Field_Id, std::string> &Database_Schema::get_fields
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id
- ) const
+  (
+   Table_Id table_id
+  ) const
  {
   return get_table(table_id).field_names;
  }
@@ -63,10 +62,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  const Type &Database_Schema::get_field_type
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id
- ) const
+  (
+   Table_Id table_id,
+   Field_Id field_id
+  ) const
  {
   static Type null_type;
   const auto table_it = tables.find(table_id);
@@ -82,14 +81,14 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  const Freedom_Keeper &Database_Schema::get_freedom
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id
- ) const
+  (
+   Table_Id table_id
+  ) const
  {
   return get_table(table_id).freedom;
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  const type &Database_Schema::get_##type_id\
  (\
   Table_Id table_id,\
@@ -99,7 +98,7 @@ namespace joedb
  {\
   return *get_table(table_id).get_own_##type_id##_storage(record_id, field_id);\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  void Database_Schema::create_table(const std::string &name)
@@ -131,10 +130,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database_Schema::rename_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   check_identifier("rename_table", name);
 
@@ -149,11 +148,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database_Schema::add_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name,
-  Type type
- )
+  (
+   Table_Id table_id,
+   const std::string &name,
+   Type type
+  )
  {
   check_identifier("add_field", name);
 
@@ -170,11 +169,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database_Schema::rename_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   check_identifier("rename_field", name);
 

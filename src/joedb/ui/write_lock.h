@@ -9,8 +9,7 @@
 
 namespace joedb
 {
- inline int lock
- (
+ inline int lock(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,

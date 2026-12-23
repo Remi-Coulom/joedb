@@ -29,11 +29,10 @@ namespace joedb
   const DWORD last_error = GetLastError();
   char *buffer = nullptr;
 
-  const DWORD length = FormatMessageA
-  (
+  const DWORD length = FormatMessageA(
    FORMAT_MESSAGE_ALLOCATE_BUFFER |
-   FORMAT_MESSAGE_FROM_SYSTEM |
-   FORMAT_MESSAGE_IGNORE_INSERTS,
+    FORMAT_MESSAGE_FROM_SYSTEM |
+    FORMAT_MESSAGE_IGNORE_INSERTS,
    NULL,
    last_error,
    MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
@@ -51,8 +50,7 @@ namespace joedb
   if (error.empty())
    error = "Windows error " + std::to_string(last_error);
 
-  throw Exception
-  (
+  throw Exception(
    std::string(action) + ' ' + file_name + ": " + error
   );
  }
@@ -97,7 +95,7 @@ namespace joedb
  }
 
  /////////////////////////////////////////////////////////////////////////////
- size_t Windows_Handle::pread(char* buffer, size_t size, int64_t offset) const
+ size_t Windows_Handle::pread(char *buffer, size_t size, int64_t offset) const
  /////////////////////////////////////////////////////////////////////////////
  {
   OVERLAPPED overlapped = make_overlapped(offset);
@@ -114,11 +112,11 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Windows_Handle::pwrite
  /////////////////////////////////////////////////////////////////////////////
- (
-  const char* buffer,
-  size_t size,
-  int64_t offset
- )
+  (
+   const char *buffer,
+   size_t size,
+   int64_t offset
+  )
  {
   size_t written = 0;
 
@@ -128,10 +126,8 @@ namespace joedb
 
    DWORD actually_written;
 
-   if
-   (
-    !WriteFile
-    (
+   if (
+    !WriteFile(
      file,
      buffer + written,
      size_to_dword(size - written),
@@ -177,18 +173,18 @@ namespace joedb
    case Open_Mode::read_existing:
    case Open_Mode::write_existing:
     disposition = OPEN_EXISTING;
-   break;
+    break;
 
    case Open_Mode::create_new:
     disposition = CREATE_NEW;
-   break;
+    break;
 
    case Open_Mode::write_existing_or_create_new:
    case Open_Mode::shared_write:
    case Open_Mode::write_lock:
    case Open_Mode::overwrite:
     disposition = OPEN_ALWAYS;
-   break;
+    break;
 
    default:
     throw Exception("Invalid open mode for " + file_name);
@@ -203,8 +199,7 @@ namespace joedb
   if (!MultiByteToWideChar(CP_ACP, 0, file_name.c_str(), -1, path.data(), length))
    throw_last_error("opening");
 
-  const HANDLE handle = CreateFile2
-  (
+  const HANDLE handle = CreateFile2(
    path.c_str(),
    mode == Open_Mode::read_existing ? GENERIC_READ : GENERIC_READ | GENERIC_WRITE,
    FILE_SHARE_READ | FILE_SHARE_WRITE,

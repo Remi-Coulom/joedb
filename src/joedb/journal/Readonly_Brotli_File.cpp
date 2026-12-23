@@ -10,8 +10,7 @@ namespace joedb
 
  Readonly_Brotli_File::Readonly_Brotli_File(const char *file_name):
   detail::Readonly_Brotli_File_Data(file_name),
-  Readonly_Encoded_File
-  (
+  Readonly_Encoded_File(
    Readonly_Brotli_File_Data::decoder,
    Readonly_Brotli_File_Data::db,
    file

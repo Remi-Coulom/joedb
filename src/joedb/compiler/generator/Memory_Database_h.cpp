@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Memory_Database_h::Memory_Database_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Memory_Database.h", options)
  {
  }

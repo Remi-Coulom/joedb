@@ -13,8 +13,7 @@ namespace joedb
   private:
    const Abstract_File &blob_reader;
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,

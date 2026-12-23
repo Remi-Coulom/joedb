@@ -52,7 +52,7 @@ namespace joedb
    if (i == 0)
     out << '[';
 
-   out<< builders[i]->get_name();
+   out << builders[i]->get_name();
 
    if (i == 0)
     out << "] (default)";
@@ -79,11 +79,11 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Connection *Connection_Parser::build
  //////////////////////////////////////////////////////////////////////////
- (
-  Logger &logger,
-  Arguments &arguments,
-  Abstract_File *file
- ) const
+  (
+   Logger &logger,
+   Arguments &arguments,
+   Abstract_File *file
+  ) const
  {
   std::string_view connection_name;
 
@@ -94,12 +94,7 @@ namespace joedb
 
   logger.log("creating connection: " + std::string(connection_name));
 
-  Connection *result = get_builder(connection_name).build
-  (
-   logger,
-   arguments,
-   file
-  );
+  Connection *result = get_builder(connection_name).build(logger, arguments, file);
 
   return result;
  }

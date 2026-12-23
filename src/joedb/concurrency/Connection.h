@@ -61,22 +61,19 @@ namespace joedb
    /// @param content_check indicates how matching content is tested
    ///
    /// @return connection checkpoint
-   int64_t handshake
-   (
+   int64_t handshake(
     const Readonly_Journal &client_journal,
     Content_Check content_check
    );
 
    /// Perform handshake without checking matching content.
    /// @return connection checkpoint
-   virtual int64_t raw_handshake
-   (
+   virtual int64_t raw_handshake(
     const Readonly_Journal &client_journal
    );
 
    /// Compare content of file and connection. Throw if mismatch.
-   virtual void check_matching_content
-   (
+   virtual void check_matching_content(
     const Readonly_Journal &client_journal,
     Content_Check content_check,
     int64_t from,
@@ -92,8 +89,7 @@ namespace joedb
    /// for new data if the pull would otherwise be empty
    ///
    /// @return connection checkpoint
-   virtual int64_t pull
-   (
+   virtual int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
@@ -103,8 +99,7 @@ namespace joedb
    /// Push new data to the connection
    ///
    /// @return connection checkpoint
-   virtual int64_t push
-   (
+   virtual int64_t push(
     const Readonly_Journal &client_journal,
     int64_t from,
     int64_t until,

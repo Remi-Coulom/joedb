@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  File_Database_h::File_Database_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "File_Database.h", options)
  {
  }
@@ -24,7 +24,6 @@ namespace joedb::generator
 #include "joedb/journal/File.h"
 
 )RRR";
-
 
   namespace_open(out, options.get_name_space());
 

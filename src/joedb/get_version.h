@@ -8,7 +8,7 @@ namespace joedb
  {
   return
 #include "joedb/../../VERSION"
-  ;
+   ;
  }
 }
 

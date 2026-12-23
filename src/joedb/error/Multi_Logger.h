@@ -20,7 +20,7 @@ namespace joedb
      logger->log(message);
    }
 
-   void clear() 
+   void clear()
    {
     loggers.clear();
    }

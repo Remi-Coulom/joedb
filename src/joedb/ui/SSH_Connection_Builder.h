@@ -10,7 +10,7 @@ namespace joedb
  class SSH_Connection_Builder: public Server_Connection_Builder
  {
   public:
-   const char *get_name() const override {return "ssh";}
+   const char *get_name() const override { return "ssh"; }
    std::string get_connection_parameters() const override
    {
     return "[--port p] [--verbosity v] [--key base64] [--passphrase secret] [--trust_host] <user> <host> <path>";
@@ -31,8 +31,7 @@ namespace joedb
     if (arguments.missing())
      return;
 
-    connector = std::make_unique<ssh::Connector>
-    (
+    connector = std::make_unique<ssh::Connector>(
      std::string(user),
      std::string(host),
      port,

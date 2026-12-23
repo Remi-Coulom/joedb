@@ -21,19 +21,19 @@ namespace joedb
    Client &client;
 
    static bool sleep(float seconds, std::ostream &out);
-   virtual std::string get_name() const {return "readonly_client";}
+   virtual std::string get_name() const { return "readonly_client"; }
    virtual int64_t pull(std::ostream &out, std::chrono::milliseconds wait);
 
   public:
    Client_Command_Processor(Client &client):
     blob_processor(client.get_journal().get_file()),
     client(client)
-   {}
+   {
+   }
 
    void write_prompt(std::ostream &out) const override;
 
-   void run_interpreter
-   (
+   void run_interpreter(
     Command_Interpreter &interpreter,
     std::istream &in,
     std::ostream &out
@@ -44,8 +44,7 @@ namespace joedb
     interpreter.main_loop(in, out);
    }
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,
@@ -59,10 +58,10 @@ namespace joedb
   private:
    Writable_Client &get_writable_client()
    {
-    return static_cast<Writable_Client&>(Client_Command_Processor::client);
+    return static_cast<Writable_Client &>(Client_Command_Processor::client);
    }
 
-   std::string get_name() const override {return "writable_client";}
+   std::string get_name() const override { return "writable_client"; }
    int64_t pull(std::ostream &out, std::chrono::milliseconds wait) override;
 
   public:
@@ -71,8 +70,7 @@ namespace joedb
    {
    }
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,

@@ -27,11 +27,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void namespace_write
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const std::vector<std::string> &n,
-  const char *delimiter
- )
+  (
+   std::ostream &out,
+   const std::vector<std::string> &n,
+   const char *delimiter
+  )
  {
   out << namespace_string(n, delimiter);
  }
@@ -39,10 +39,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  std::string namespace_string
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::vector<std::string> &n,
-  const char *delimiter
- )
+  (
+   const std::vector<std::string> &n,
+   const char *delimiter
+  )
  {
   std::string result;
 
@@ -77,11 +77,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void namespace_include_guard_open
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const char *name,
-  const std::vector<std::string> &n
- )
+  (
+   std::ostream &out,
+   const char *name,
+   const std::vector<std::string> &n
+  )
  {
   std::string id = namespace_string(n, "_") + '_' + name + "_declared\n";
   out << "#ifndef " << id;

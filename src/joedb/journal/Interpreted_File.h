@@ -69,9 +69,8 @@ namespace joedb
  }
 
  /// @ingroup journal
- class Interpreted_File:
-  private detail::Interpreted_File_Parent,
-  public Abstract_Interpreted_File
+ class Interpreted_File: private detail::Interpreted_File_Parent,
+                         public Abstract_Interpreted_File
  {
   public:
    Interpreted_File(const char *file_name, Open_Mode mode):

@@ -47,8 +47,7 @@ namespace joedb
   class Session_Connection: public Session_Allocation
   {
    public:
-    Session_Connection
-    (
+    Session_Connection(
      const char *user,
      const char *host,
      unsigned port,
@@ -88,8 +87,7 @@ namespace joedb
    public:
     Imported_Key(const char *b64_key, const char *passphrase): key(nullptr)
     {
-     ssh_pki_import_privkey_base64
-     (
+     ssh_pki_import_privkey_base64(
       b64_key,
       passphrase,
       nullptr,
@@ -118,15 +116,14 @@ namespace joedb
   class Session: public Session_Connection
   {
    public:
-    Session
-    (
+    Session(
      const std::string &user,
      const std::string &host,
      const unsigned port,
      const int verbosity,
-     const char * const b64_key = nullptr,
-     const char * const passphrase = nullptr,
-     const char * const known_hosts = nullptr,
+     const char *const b64_key = nullptr,
+     const char *const passphrase = nullptr,
+     const char *const known_hosts = nullptr,
      const bool trust_host = false
     ):
      Session_Connection(user.c_str(), host.c_str(), port, verbosity)

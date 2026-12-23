@@ -53,10 +53,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Client_Command_Processor::pull
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  std::chrono::milliseconds wait
- )
+  (
+   std::ostream &out,
+   std::chrono::milliseconds wait
+  )
  {
   const int64_t byte_count = client.pull(wait);
   if (byte_count > 0)
@@ -71,10 +71,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Writable_Client_Command_Processor::pull
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  std::chrono::milliseconds wait
- )
+  (
+   std::ostream &out,
+   std::chrono::milliseconds wait
+  )
  {
   const int64_t byte_count = Client_Command_Processor::pull(out, wait);
 
@@ -102,12 +102,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Client_Command_Processor::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
+  (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
  {
   if (command == "help") ////////////////////////////////////////////////////
   {
@@ -130,8 +130,8 @@ namespace joedb
    const Database *database = nullptr;
 
    {
-    auto * const rdc = dynamic_cast<Readonly_Database_Client *>(&client);
-    auto * const wdc = dynamic_cast<Writable_Database_Client *>(&client);
+    auto *const rdc = dynamic_cast<Readonly_Database_Client *>(&client);
+    auto *const wdc = dynamic_cast<Writable_Database_Client *>(&client);
 
     if (rdc)
      database = &rdc->get_database();
@@ -190,12 +190,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Writable_Client_Command_Processor::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
+  (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
  {
   if (command == "help") ////////////////////////////////////////////////////
   {
@@ -214,26 +214,24 @@ namespace joedb
   }
   else if (command == "transaction") ////////////////////////////////////////
   {
-   auto * const wdc = dynamic_cast<Writable_Database_Client *>(&client);
-   auto * const wjc = dynamic_cast<Writable_Journal_Client *>(&client);
+   auto *const wdc = dynamic_cast<Writable_Database_Client *>(&client);
+   auto *const wjc = dynamic_cast<Writable_Journal_Client *>(&client);
 
    if (wdc)
    {
     wdc->transaction([&](const Readable &readable, Writable &writable)
-    {
+                     {
      Interpreter interpreter(readable, writable, Record_Id::null);
      interpreter.set_prompt_string("transaction");
-     run_interpreter(interpreter, in, out);
-    });
+     run_interpreter(interpreter, in, out); });
    }
    else if (wjc)
    {
     wjc->transaction([&](Writable_Journal &journal)
-    {
+                     {
      Writable_Interpreter interpreter(journal);
      interpreter.set_prompt_string("transaction(journal)");
-     run_interpreter(interpreter, in, out);
-    });
+     run_interpreter(interpreter, in, out); });
    }
    else
     out << "Client is not writable, cannot run transaction\n";

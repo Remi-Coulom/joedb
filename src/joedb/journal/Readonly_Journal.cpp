@@ -72,10 +72,10 @@ joedb::Readonly_Journal::Readonly_Journal(Journal_Construction_Lock &lock):
 /////////////////////////////////////////////////////////////////////////////
 void joedb::Readonly_Journal::read_checkpoint
 /////////////////////////////////////////////////////////////////////////////
-(
- const std::array<int64_t, 4> &pos,
- int64_t file_size
-)
+ (
+  const std::array<int64_t, 4> &pos,
+  int64_t file_size
+ )
 {
  for (int i = 0; i < 2; i++)
  {
@@ -131,13 +131,13 @@ void joedb::Readonly_Journal::replay_log(Writable &writable)
 /////////////////////////////////////////////////////////////////////////////
 void joedb::Readonly_Journal::replay_with_checkpoint_comments
 /////////////////////////////////////////////////////////////////////////////
-(
- Writable &writable
-)
+ (
+  Writable &writable
+ )
 {
  rewind();
  writable.start_writing(get_position());
- while(get_position() < checkpoint_position)
+ while (get_position() < checkpoint_position)
  {
   one_step(writable);
   writable.comment(std::to_string(get_position()));
@@ -187,7 +187,7 @@ void joedb::Readonly_Journal::play_until(Writable &writable, int64_t end)
 void joedb::Readonly_Journal::one_step(Writable &writable)
 /////////////////////////////////////////////////////////////////////////////
 {
- switch(file_buffer.read<operation_t>())
+ switch (file_buffer.read<operation_t>())
  {
   case operation_t::create_table:
   {
@@ -277,9 +277,9 @@ void joedb::Readonly_Journal::one_step(Writable &writable)
 
   case operation_t::append:
    writable.insert_into(table_of_last_operation, ++record_of_last_operation);
-  break;
+   break;
 
-  #define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
+#define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
   case operation_t::update_##type_id:\
    table_of_last_operation = file_buffer.read_strong_type<Table_Id>();\
    record_of_last_operation = file_buffer.read_reference();\
@@ -296,9 +296,9 @@ void joedb::Readonly_Journal::one_step(Writable &writable)
    ++record_of_last_operation;\
    perform_update_##type_id(writable);\
   break;
-  #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-  #define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
+#define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
   case operation_t::update_vector_##type_id:\
   {\
    table_of_last_operation = file_buffer.read_strong_type<Table_Id>();\
@@ -340,7 +340,7 @@ void joedb::Readonly_Journal::one_step(Writable &writable)
    );\
   }\
   break;
-  #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
   case operation_t::custom:
   {
@@ -365,7 +365,7 @@ void joedb::Readonly_Journal::one_step(Writable &writable)
 
   case operation_t::valid_data:
    writable.valid_data();
-  break;
+   break;
 
   case operation_t::blob:
   {

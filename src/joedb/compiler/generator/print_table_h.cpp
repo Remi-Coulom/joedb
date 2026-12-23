@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  print_table_h::print_table_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "print_table.h", options)
  {
  }
@@ -29,8 +29,9 @@ namespace joedb::generator
 
   for (const auto &[tid, tname]: options.get_db().get_tables())
   {
-  out << R"RRR(
- inline void print_)RRR" << tname << R"RRR(_table
+   out << R"RRR(
+ inline void print_)RRR"
+       << tname << R"RRR(_table
  (
   std::ostream &out,
   const Database &db,
@@ -44,7 +45,8 @@ namespace joedb::generator
   processor.print_table
   (
    out,
-   )RRR" << tname << R"RRR(_table::id,
+   )RRR"
+       << tname << R"RRR(_table::id,
    max_column_width,
    start,
    length

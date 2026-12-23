@@ -9,16 +9,15 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Brotli_Decoder::decode
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view encoded,
-  char *decoded,
-  size_t decoded_size
- )
+  (
+   const std::string_view encoded,
+   char *decoded,
+   size_t decoded_size
+  )
  {
   size_t brotli_decoded_size = decoded_size;
 
-  const auto result = BrotliDecoderDecompress
-  (
+  const auto result = BrotliDecoderDecompress(
    encoded.size(),
    (const uint8_t *)(encoded.data()),
    &brotli_decoded_size,

@@ -10,8 +10,8 @@ namespace joedb::rpc
  /// @ingroup rpc
  struct Signature
  {
-  const std::string name;
-  const std::string prolog;
+   const std::string name;
+   const std::string prolog;
  };
 }
 

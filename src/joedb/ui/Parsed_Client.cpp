@@ -21,8 +21,7 @@ namespace joedb
    Writable_Multiplexer writable_multiplexer;
 
   public:
-   Readonly_Writable_Client
-   (
+   Readonly_Writable_Client(
     Abstract_File &file,
     Connection &connection,
     bool tail,
@@ -42,10 +41,10 @@ namespace joedb
      writable_multiplexer.set_start_index(0);
    }
 
-  void read_journal() override
-  {
-   Readonly_Journal::play_until_checkpoint(writable_multiplexer);
-  }
+   void read_journal() override
+   {
+    Readonly_Journal::play_until_checkpoint(writable_multiplexer);
+   }
  };
 
 #ifdef PERSISTENCE_TEST
@@ -56,8 +55,7 @@ namespace joedb
    Writable_Journal writable;
 
   public:
-   Joedb_Client
-   (
+   Joedb_Client(
     Abstract_File &file,
     Connection &connection,
     Content_Check content_check,
@@ -80,17 +78,16 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Parsed_Client::Parsed_Client
  ////////////////////////////////////////////////////////////////////////////
- (
-  Logger &logger,
-  Open_Mode default_open_mode,
-  DB_Type default_db_type,
-  Arguments &arguments,
-  std::ostream &out
- ):
+  (
+   Logger &logger,
+   Open_Mode default_open_mode,
+   DB_Type default_db_type,
+   Arguments &arguments,
+   std::ostream &out
+  ):
   default_open_mode(default_open_mode),
   default_db_type(default_db_type),
-  file_parser
-  (
+  file_parser(
    default_open_mode,
    default_open_mode == Open_Mode::read_existing,
    true,
@@ -99,42 +96,35 @@ namespace joedb
  {
   const bool hard_checkpoint = arguments.has_flag("hard_checkpoint");
 
-  static std::vector<const char *> check_string
-  {
+  static std::vector<const char *> check_string{
    "none",
    "fast",
    "full"
   };
 
-  const Content_Check content_check = Content_Check
-  (
-   arguments.get_enum_option
-   (
+  const Content_Check content_check = Content_Check(
+   arguments.get_enum_option(
     "check",
     check_string,
     int(Content_Check::fast)
    )
   );
 
-  static std::vector<const char *> recovery_string
-  {
+  static std::vector<const char *> recovery_string{
    "none",
    "ignore_header",
    "overwrite"
   };
 
-  const Recovery recovery = Recovery
-  (
-   arguments.get_enum_option
-   (
+  const Recovery recovery = Recovery(
+   arguments.get_enum_option(
     "recovery",
     recovery_string,
     int(Recovery::none)
    )
   );
 
-  static std::vector<const char *> db_string
-  {
+  static std::vector<const char *> db_string{
    "none",
    "interpreted",
    "dump",
@@ -146,10 +136,8 @@ namespace joedb
 #endif
   };
 
-  const DB_Type db_type = DB_Type
-  (
-   arguments.get_enum_option
-   (
+  const DB_Type db_type = DB_Type(
+   arguments.get_enum_option(
     "db",
     db_string,
     int(default_db_type)
@@ -185,17 +173,14 @@ namespace joedb
   {
    if (client_file->is_readonly())
    {
-    client.reset
-    (
+    client.reset(
      new Readonly_Client(*client_file, *connection, content_check, recovery)
     );
    }
    else
    {
-    client.reset
-    (
-     new Writable_Journal_Client
-     (
+    client.reset(
+     new Writable_Journal_Client(
       *client_file,
       *connection,
       content_check,
@@ -208,10 +193,8 @@ namespace joedb
   {
    if (client_file->is_readonly())
    {
-    client.reset
-    (
-     new Readonly_Database_Client
-     (
+    client.reset(
+     new Readonly_Database_Client(
       *client_file,
       *connection,
       content_check,
@@ -221,10 +204,8 @@ namespace joedb
    }
    else
    {
-    client.reset
-    (
-     new Writable_Database_Client
-     (
+    client.reset(
+     new Writable_Database_Client(
       *client_file,
       *connection,
       content_check,
@@ -236,8 +217,7 @@ namespace joedb
   }
   else if (db_type == DB_Type::sql || db_type == DB_Type::sql_tail)
   {
-   client.reset(new Readonly_Writable_Client<joedb::SQL_Dump_Writable>
-   (
+   client.reset(new Readonly_Writable_Client<joedb::SQL_Dump_Writable>(
     *client_file,
     *connection,
     db_type == DB_Type::sql_tail,
@@ -248,8 +228,7 @@ namespace joedb
   }
   else if (db_type == DB_Type::dump || db_type == DB_Type::dump_tail)
   {
-   client.reset(new Readonly_Writable_Client<joedb::Interpreter_Dump_Writable>
-   (
+   client.reset(new Readonly_Writable_Client<joedb::Interpreter_Dump_Writable>(
     *client_file,
     *connection,
     db_type == DB_Type::dump_tail,
@@ -261,8 +240,7 @@ namespace joedb
 #ifdef PERSISTENCE_TEST
   else if (db_type == DB_Type::joedb)
   {
-   client.reset(new Joedb_Client
-   (
+   client.reset(new Joedb_Client(
     *client_file,
     connection,
     content_check,
@@ -274,7 +252,7 @@ namespace joedb
    throw Exception("unsupported db type");
 
   {
-   auto *writable_client = dynamic_cast<Writable_Client*>(client.get());
+   auto *writable_client = dynamic_cast<Writable_Client *>(client.get());
    if (writable_client)
     writable_client->set_hard_checkpoint(hard_checkpoint);
   }

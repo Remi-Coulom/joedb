@@ -13,8 +13,7 @@ namespace joedb
 
   size_t encoded_size = encoded.size();
 
-  const auto result = BrotliEncoderCompress
-  (
+  const auto result = BrotliEncoderCompress(
    BROTLI_DEFAULT_QUALITY,
    BROTLI_DEFAULT_WINDOW,
    BROTLI_DEFAULT_MODE,

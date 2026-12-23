@@ -12,8 +12,7 @@ namespace joedb
 
  std::vector<std::string> split_namespace(std::string_view s);
 
- std::string namespace_string
- (
+ std::string namespace_string(
   const std::vector<std::string> &n,
   const char *delimiter = "::"
  );
@@ -21,22 +20,19 @@ namespace joedb
  void namespace_open(std::ostream &out, const std::vector<std::string> &n);
  void namespace_close(std::ostream &out, const std::vector<std::string> &n);
 
- void namespace_write
- (
+ void namespace_write(
   std::ostream &out,
   const std::vector<std::string> &n,
   const char *delimiter = "::"
  );
 
- void namespace_include_guard_open
- (
+ void namespace_include_guard_open(
   std::ostream &out,
   const char *name,
   const std::vector<std::string> &n
  );
 
- void namespace_include_guard_close
- (
+ void namespace_include_guard_close(
   std::ostream &out
  );
 

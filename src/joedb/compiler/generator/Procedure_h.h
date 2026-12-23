@@ -11,8 +11,7 @@ namespace joedb::generator
    const Compiler_Options &parent_options;
 
   public:
-   Procedure_h
-   (
+   Procedure_h(
     const Compiler_Options &options,
     const Compiler_Options &parent_options
    );

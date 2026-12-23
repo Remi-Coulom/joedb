@@ -69,8 +69,7 @@ namespace joedb
    }
  };
 
- inline void compile
- (
+ inline void compile(
   Compiler_Options &options,
   Compiler_Options *parent_options,
   std::ostream &err
@@ -139,8 +138,7 @@ namespace joedb
    generator::introspection_h(options, table).generate();
 
   {
-   joedb::File file
-   (
+   joedb::File file(
     options.output_path + "/" + options.get_name_space_back() + "/.gitignore",
     Open_Mode::write_lock
    );
@@ -148,8 +146,7 @@ namespace joedb
   }
  }
 
- inline int joedbc
- (
+ inline int joedbc(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -185,8 +182,7 @@ namespace joedb
   {
    std::error_code error_code;
 
-   std::filesystem::directory_iterator iterator
-   (
+   std::filesystem::directory_iterator iterator(
     std::string(base_name) + ".rpc",
     error_code
    );
@@ -215,8 +211,7 @@ namespace joedb
 
   try
   {
-   joedb::File file
-   (
+   joedb::File file(
     options.base_name + ".rpc/Service.h",
     joedb::Open_Mode::read_existing
    );
@@ -229,8 +224,7 @@ namespace joedb
   if (memory_file.get_size())
   {
    std::filesystem::create_directories(options.base_name + "/rpc");
-   std::filesystem::copy
-   (
+   std::filesystem::copy(
     options.base_name + ".rpc/Service.h",
     options.base_name + "/rpc/Service.h",
     std::filesystem::copy_options::overwrite_existing
@@ -243,8 +237,7 @@ namespace joedb
    {
     const std::regex pattern("void\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*::\\s*Writable_Database\\s*&\\s*\\w+\\s*\\)");
 
-    for
-    (
+    for (
      std::sregex_iterator i{s.begin(), s.end(), pattern};
      i != std::sregex_iterator();
      ++i

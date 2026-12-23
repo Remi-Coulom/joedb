@@ -11,7 +11,7 @@ namespace joedb
  /// @ingroup concurrency
  class Writable_Client: public Client
  {
-  friend class Client_Lock;
+   friend class Client_Lock;
 
   protected:
    virtual Writable &get_writable()
@@ -57,7 +57,7 @@ namespace joedb
        emergency_unlock();
        throw;
       }
-     } ();
+     }();
 
      push_unlock();
      return result;
@@ -67,12 +67,18 @@ namespace joedb
   private:
    void emergency_unlock() noexcept
    {
-    try {connection.unlock();} catch (...) {}
+    try
+    {
+     connection.unlock();
+    }
+    catch (...)
+    {
+    }
    }
 
    Writable_Journal &get_writable_journal()
    {
-    return static_cast<Writable_Journal&>(Client::journal);
+    return static_cast<Writable_Journal &>(Client::journal);
    }
 
    const Content_Check content_check;
@@ -103,22 +109,20 @@ namespace joedb
 
     if (get_journal_checkpoint() > connection_checkpoint)
     {
-     connection.check_matching_content
-     (
+     connection.check_matching_content(
       get_writable_journal(),
       content_check,
       connection_checkpoint,
       get_journal_checkpoint()
      );
     }
- 
+
     return lock;
    }
 
    void start_transaction()
    {
-    connection_checkpoint = connection.pull
-    (
+    connection_checkpoint = connection.pull(
      Lock_Action::lock_before,
      Data_Transfer::with_data,
      get_writable_journal()
@@ -136,8 +140,7 @@ namespace joedb
    }
 
   public:
-   Writable_Client
-   (
+   Writable_Client(
     Writable_Journal &journal,
     Connection &connection = Connection::dummy,
     Content_Check content_check = Content_Check::fast
@@ -153,19 +156,18 @@ namespace joedb
    }
 
    /// Automatically write valid_data at every checkpoint (default = false)
-   void set_valid_data(bool b) {use_valid_data = b;}
+   void set_valid_data(bool b) { use_valid_data = b; }
 
    /// Automatically write time stamp at every checkpoint (default = false)
-   void set_timestamp(bool b) {use_timestamp = b;}
+   void set_timestamp(bool b) { use_timestamp = b; }
 
    /// Use hard checkpoints (default = false)
-   void set_hard_checkpoint(bool b) {use_hard_checkpoint = b;}
+   void set_hard_checkpoint(bool b) { use_hard_checkpoint = b; }
 
    /// @param wait indicates how long the connection may wait for new data
    ///
    /// @return number of bytes pulled
-   int64_t pull
-   (
+   int64_t pull(
     std::chrono::milliseconds wait = std::chrono::milliseconds(0)
    ) override
    {
@@ -173,8 +175,7 @@ namespace joedb
 
     const Tail_Exclusive_Lock lock(get_tail_lock());
 
-    connection_checkpoint = connection.pull
-    (
+    connection_checkpoint = connection.pull(
      Lock_Action::no_locking,
      Data_Transfer::with_data,
      get_writable_journal(),
@@ -329,7 +330,13 @@ namespace joedb
     if (locked)
     {
      Global_Logger::warning("Client_Lock destructor: locked, cancelling transaction");
-     try { unlock(); } catch (...) {}
+     try
+     {
+      unlock();
+     }
+     catch (...)
+     {
+     }
     }
    }
  };

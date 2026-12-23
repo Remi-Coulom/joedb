@@ -37,13 +37,13 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void write_cpp_value
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const Readable &readable,
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id
- )
+  (
+   std::ostream &out,
+   const Readable &readable,
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id
+  )
  {
   const Type &type = readable.get_field_type(table_id, field_id);
   switch (type.get_type_id())
@@ -66,21 +66,21 @@ namespace joedb
 
    case Type::Type_Id::float32:
     write_cpp_float(out, readable.get_float32(table_id, record_id, field_id));
-   break;
+    break;
 
    case Type::Type_Id::float64:
     write_cpp_float(out, readable.get_float64(table_id, record_id, field_id));
-   break;
+    break;
 
    case Type::Type_Id::reference:
     out << "id_of_" << readable.get_table_name(type.get_table_id()) << '(';
     write_reference(out, readable.get_reference(table_id, record_id, field_id));
     out << ')';
-   break;
+    break;
 
    default:
     write_value(out, readable, table_id, record_id, field_id);
-   break;
+    break;
   }
  }
 

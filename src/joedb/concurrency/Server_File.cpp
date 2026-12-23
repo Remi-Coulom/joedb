@@ -33,18 +33,17 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_File::pull
  ////////////////////////////////////////////////////////////////////////////
- (
-  Lock_Action lock_action,
-  Data_Transfer data_transfer,
-  Writable_Journal &client_journal,
-  std::chrono::milliseconds wait
- )
+  (
+   Lock_Action lock_action,
+   Data_Transfer data_transfer,
+   Writable_Journal &client_journal,
+   std::chrono::milliseconds wait
+  )
  {
   if (tail.get_size() > 0)
    throw Disconnection("Server_File: pulling with non-empty tail");
 
-  Robust_Connection::pull
-  (
+  Robust_Connection::pull(
    lock_action,
    Data_Transfer::without_data,
    client_journal,
@@ -61,9 +60,9 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_File::raw_handshake
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal
- )
+  (
+   const Readonly_Journal &client_journal
+  )
  {
   if (&client_journal.get_file() != this)
    throw Disconnection("Server_File: wrong file");
@@ -73,27 +72,26 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Server_File::check_matching_content
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  Content_Check content_check,
-  int64_t from,
-  int64_t until
- )
+  (
+   const Readonly_Journal &client_journal,
+   Content_Check content_check,
+   int64_t from,
+   int64_t until
+  )
  {
  }
 
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_File::push
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  const int64_t server_position,
-  const int64_t until_position,
-  const Unlock_Action unlock_action
- )
- {
-  Robust_Connection::push
   (
+   const Readonly_Journal &client_journal,
+   const int64_t server_position,
+   const int64_t until_position,
+   const Unlock_Action unlock_action
+  )
+ {
+  Robust_Connection::push(
    client_journal,
    server_position,
    until_position,

@@ -37,17 +37,14 @@ namespace joedb
   return wrap_main(main, argc, argv);
  }
 
- int main_wrapper
- (
+ int main_wrapper(
   int (*main)(Arguments &, std::istream &, std::ostream &, std::ostream &),
   int argc,
   char **argv
  )
  {
   return wrap_main([main](Arguments &arguments)
-  {
-   return main(arguments, std::cin, std::cout, std::cerr);
-  }, argc, argv);
+                   { return main(arguments, std::cin, std::cout, std::cerr); }, argc, argv);
  }
 
 }

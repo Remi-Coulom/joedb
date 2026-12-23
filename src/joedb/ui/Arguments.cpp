@@ -24,7 +24,7 @@ namespace joedb
   return result;
  }
 
- Arguments::Arguments(int argc, const char * const *argv):
+ Arguments::Arguments(int argc, const char *const *argv):
   argc(argc),
   argv(argv)
  {
@@ -33,7 +33,7 @@ namespace joedb
    args.emplace_back(argv[i]);
  }
 
- bool Arguments::has_flag(const char * name)
+ bool Arguments::has_flag(const char *name)
  {
   options.emplace_back(name, beman::cstring_view{});
 
@@ -50,11 +50,10 @@ namespace joedb
   return false;
  }
 
- beman::cstring_view Arguments::get_string_option
- (
-  const char * name,
-  const char * description,
-  const char * default_string
+ beman::cstring_view Arguments::get_string_option(
+  const char *name,
+  const char *description,
+  const char *default_string
  )
  {
   options.emplace_back(name, description);
@@ -73,9 +72,8 @@ namespace joedb
   return default_string;
  }
 
- size_t Arguments::get_enum_option
- (
-  const char * name,
+ size_t Arguments::get_enum_option(
+  const char *name,
   const std::vector<const char *> &labels,
   size_t default_index
  )
@@ -94,8 +92,7 @@ namespace joedb
      if (labels[j] == args[i + 1].s)
       return size_t(j);
 
-    throw Exception
-    (
+    throw Exception(
      std::string("invalid value for option ") + std::string(args[i].s) +
      ": " + std::string(args[i + 1].s)
     );
@@ -110,7 +107,7 @@ namespace joedb
   return get_next(nullptr);
  }
 
- beman::cstring_view Arguments::get_next(const char * parameter)
+ beman::cstring_view Arguments::get_next(const char *parameter)
  {
   if (parameter)
    options.emplace_back(parameter);
@@ -135,7 +132,7 @@ namespace joedb
    return false;
  }
 
- void Arguments::add_parameter(const char * parameter)
+ void Arguments::add_parameter(const char *parameter)
  {
   options.emplace_back(parameter);
  }

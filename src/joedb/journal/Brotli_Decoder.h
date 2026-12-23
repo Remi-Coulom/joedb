@@ -8,13 +8,11 @@ namespace joedb
  /// @ingroup journal
  class Brotli_Decoder: public virtual Decoder
  {
-  void decode
-  (
-   std::string_view encoded,
-   char *decoded,
-   size_t decoded_size
-  )
-  override;
+   void decode(
+    std::string_view encoded,
+    char *decoded,
+    size_t decoded_size
+   ) override;
  };
 }
 

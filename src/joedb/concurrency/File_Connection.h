@@ -17,31 +17,27 @@ namespace joedb
    {
    }
 
-   bool is_pullonly() const override {return true;}
+   bool is_pullonly() const override { return true; }
 
-   int64_t raw_handshake
-   (
+   int64_t raw_handshake(
     const Readonly_Journal &client_journal
    ) override;
 
-   void check_matching_content
-   (
+   void check_matching_content(
     const Readonly_Journal &client_journal,
     Content_Check content_check,
     int64_t from,
     int64_t until
    ) override;
 
-   int64_t pull
-   (
+   int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
     std::chrono::milliseconds wait
    ) override;
 
-   int64_t push
-   (
+   int64_t push(
     const Readonly_Journal &client_journal,
     const int64_t from,
     const int64_t until,
@@ -61,18 +57,16 @@ namespace joedb
   public:
    Journal_Connection(Writable_Journal &server_journal);
 
-   bool is_pullonly() const override {return false;}
+   bool is_pullonly() const override { return false; }
 
-   int64_t pull
-   (
+   int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
     std::chrono::milliseconds wait
    ) override;
 
-   int64_t push
-   (
+   int64_t push(
     const Readonly_Journal &client_journal,
     const int64_t from,
     const int64_t until,
@@ -104,9 +98,8 @@ namespace joedb
  }
 
  /// @ingroup concurrency
- class File_Connection:
-  public detail::File_Connection_Data,
-  public Journal_Connection
+ class File_Connection: public detail::File_Connection_Data,
+                        public Journal_Connection
  {
   public:
    //////////////////////////////////////////////////////////////////////////

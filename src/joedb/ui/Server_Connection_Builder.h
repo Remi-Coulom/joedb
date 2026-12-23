@@ -24,15 +24,13 @@ namespace joedb
     return "[--keep_alive <seconds>] " + get_connection_parameters();
    }
 
-   Connection *build
-   (
+   Connection *build(
     Logger &logger,
     Arguments &arguments,
     Abstract_File *file
    ) override
    {
-    const float keep_alive_interval = arguments.next_option<float>
-    (
+    const float keep_alive_interval = arguments.next_option<float>(
      "keep_alive",
      "<seconds>",
      0.0f
@@ -43,8 +41,7 @@ namespace joedb
     if (!connector)
      return nullptr;
 
-    connector->set_keep_alive_interval
-    (
+    connector->set_keep_alive_interval(
      std::chrono::milliseconds(std::lround(keep_alive_interval * 1000.0f))
     );
 

@@ -7,16 +7,16 @@
 #elif defined(_WIN32)
 #define JOEDB_FILE Windows_File
 #define JOEDB_FILE_IS_WINDOWS_FILE
-#elif defined (__unix__) || (defined (__APPLE__) && defined (__MACH__))
+#elif defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
 #define JOEDB_FILE Posix_File
 #define JOEDB_FILE_IS_POSIX_FILE
 #else
-#error("Error: Unknown system. Suggestion: try defining JOEDB_PORTABLE.")
+#error ("Error: Unknown system. Suggestion: try defining JOEDB_PORTABLE.")
 #endif
 
 #include "joedb/JOEDB_INCLUDE.h"
 
-#include JOEDB_INCLUDE(JOEDB_FILE,h)
+#include JOEDB_INCLUDE(JOEDB_FILE, h)
 
 namespace joedb
 {

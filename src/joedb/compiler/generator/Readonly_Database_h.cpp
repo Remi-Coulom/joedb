@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Readonly_Database_h::Readonly_Database_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Readonly_Database.h", options)
  {
  }
@@ -27,7 +27,7 @@ namespace joedb::generator
 
   namespace_open(out, options.get_name_space());
 
- out << R"RRR(
+  out << R"RRR(
  /// Load a database from a read-only file
  class Readonly_Database: public Database_Writable
  {

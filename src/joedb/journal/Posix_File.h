@@ -20,7 +20,7 @@ namespace joedb
 
   public:
    int fullsync();
-   int get_fd() const {return fd;}
+   int get_fd() const { return fd; }
 
    Posix_FD(int fd): fd(fd) {}
    Posix_FD(const char *file_name, Open_Mode mode);

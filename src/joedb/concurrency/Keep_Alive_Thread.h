@@ -11,16 +11,16 @@ namespace joedb
 {
  class Ping_Client
  {
-  friend class Keep_Alive_Thread;
+   friend class Keep_Alive_Thread;
 
   private:
-   virtual Thread_Safe<Channel&> &get_channel() = 0;
-   virtual void locked_ping(Lock<Channel&> &lock) = 0;
+   virtual Thread_Safe<Channel &> &get_channel() = 0;
+   virtual void locked_ping(Lock<Channel &> &lock) = 0;
 
   public:
    void ping()
    {
-    Lock<Channel&> lock(get_channel());
+    Lock<Channel &> lock(get_channel());
     locked_ping(lock);
    }
 
@@ -42,7 +42,7 @@ namespace joedb
    {
     try
     {
-     Lock<Channel&> lock(client.get_channel());
+     Lock<Channel &> lock(client.get_channel());
 
      while (!thread_must_stop)
      {
@@ -54,7 +54,7 @@ namespace joedb
       client.locked_ping(lock);
      }
     }
-    catch(...)
+    catch (...)
     {
     }
    }
@@ -73,7 +73,8 @@ namespace joedb
     if (stopped && interval.count() > 0)
     {
      thread_must_stop = false;
-     thread = std::thread([this](){keep_alive();});
+     thread = std::thread([this]()
+                          { keep_alive(); });
      stopped = false;
     }
    }
@@ -83,7 +84,7 @@ namespace joedb
     if (!stopped)
     {
      {
-      Lock<Channel&> lock(client.get_channel());
+      Lock<Channel &> lock(client.get_channel());
       thread_must_stop = true;
      }
      condition.notify_one();
@@ -96,7 +97,13 @@ namespace joedb
    ~Keep_Alive_Thread()
    {
     if (!stopped)
-     try {stop();} catch (...) {}
+     try
+     {
+      stop();
+     }
+     catch (...)
+     {
+     }
    }
  };
 }

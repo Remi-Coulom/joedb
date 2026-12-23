@@ -14,7 +14,7 @@ namespace joedb
 #ifdef JOEDB_PORTABLE
   const auto tm_ptr = std::gmtime(&stamp);
   if (tm_ptr)
-    tm = *tm_ptr;
+   tm = *tm_ptr;
   else
 #elif defined(_WIN32)
   if (gmtime_s(&tm, &stamp) != 0)
@@ -26,8 +26,7 @@ namespace joedb
   constexpr size_t buffer_size = 64;
   std::string result(buffer_size, '\0');
 
-  const size_t size = std::strftime
-  (
+  const size_t size = std::strftime(
    result.data(),
    result.size(),
    "%Y-%m-%d %H:%M:%S GMT",

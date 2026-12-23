@@ -8,11 +8,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  SHA_256::Hash get_full_hash
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Abstract_File &file,
-  int64_t from,
-  int64_t until
- )
+  (
+   const Abstract_File &file,
+   int64_t from,
+   int64_t until
+  )
  {
   SHA_256 sha_256;
 
@@ -36,8 +36,7 @@ namespace joedb
    const uint32_t remainder = uint32_t(block_size % SHA_256::chunk_size);
    if (remainder || current >= until)
    {
-    sha_256.process_final_chunk
-    (
+    sha_256.process_final_chunk(
      hashing_buffer.data() + full_chunks * SHA_256::chunk_size,
      uint64_t(current - from)
     );
@@ -66,11 +65,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  SHA_256::Hash get_fast_hash
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Abstract_File &file,
-  int64_t from,
-  int64_t until
- )
+  (
+   const Abstract_File &file,
+   int64_t from,
+   int64_t until
+  )
  {
   std::array<char, 1 << 12> buffer;
 
@@ -93,9 +92,7 @@ namespace joedb
    else
    {
     buffer_position = int64_t(buffer.size()) *
-    (
-     (from + (i * size) / (buffer_count - 1)) / int64_t(buffer.size())
-    );
+     ((from + (i * size) / (buffer_count - 1)) / int64_t(buffer.size()));
    }
 
    file.full_pread(buffer.data(), buffer.size(), buffer_position);

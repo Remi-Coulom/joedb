@@ -22,7 +22,7 @@ namespace joedb
     position = new_position;
    }
 
-   int64_t get_position() const noexcept {return position;}
+   int64_t get_position() const noexcept { return position; }
 
    size_t read(char *data, size_t size)
    {

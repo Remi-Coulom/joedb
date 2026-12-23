@@ -13,11 +13,11 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  size_t Encoded_File::pread
  //////////////////////////////////////////////////////////////////////////
- (
-  char * const buffer,
-  const size_t size,
-  const int64_t offset
- ) const
+  (
+   char *const buffer,
+   const size_t size,
+   const int64_t offset
+  ) const
  {
   flush_write_buffer();
   return Readonly_Encoded_File::pread(buffer, size, offset);
@@ -86,12 +86,11 @@ namespace joedb
  //////////////////////////////////////////////////////////////////////////
  Encoded_File::Encoded_File
  //////////////////////////////////////////////////////////////////////////
- (
-  Codec &codec,
-  db::encoded_file::Writable_Database &db
- ):
-  Readonly_Encoded_File
   (
+   Codec &codec,
+   db::encoded_file::Writable_Database &db
+  ):
+  Readonly_Encoded_File(
    codec,
    db,
    db.get_journal().get_file(),
@@ -109,8 +108,7 @@ namespace joedb
  int64_t Encoded_File::get_size() const
  //////////////////////////////////////////////////////////////////////////
  {
-  return std::max
-  (
+  return std::max(
    write_buffer_offset + int64_t(write_buffer_size),
    Readonly_Encoded_File::get_size()
   );

@@ -14,8 +14,7 @@ namespace joedb::generator
    const std::vector<Procedure> &procedures;
 
   public:
-   Signatures_h
-   (
+   Signatures_h(
     const Compiler_Options &options,
     const std::vector<Procedure> &procedures
    );

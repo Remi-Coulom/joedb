@@ -19,8 +19,7 @@ namespace joedb
     static boost::asio::ssl::context make_ssl_context()
     {
      boost::asio::ssl::context context(boost::asio::ssl::context::tlsv12_client);
-     context.set_verify_mode
-     (
+     context.set_verify_mode(
       boost::asio::ssl::context::verify_peer |
       boost::asio::ssl::context::verify_fail_if_no_peer_cert
      );
@@ -32,18 +31,13 @@ namespace joedb
     boost::asio::io_context io_context;
     boost::asio::ssl::context ssl_context;
 
-    boost::beast::websocket::stream
-    <
-     boost::asio::ssl::stream
-     <
-      boost::asio::ip::tcp::socket
-     >
-    >
-    ws;
+    boost::beast::websocket::stream<
+     boost::asio::ssl::stream<
+      boost::asio::ip::tcp::socket>>
+     ws;
 
    public:
-    Websocket_Channel
-    (
+    Websocket_Channel(
      const std::string &host,
      const std::string &port,
      const std::string &path
@@ -54,8 +48,7 @@ namespace joedb
      boost::certify::set_server_hostname(ws.next_layer(), host);
      boost::certify::sni_hostname(ws.next_layer(), host);
 
-     const auto endpoint = boost::asio::connect
-     (
+     const auto endpoint = boost::asio::connect(
       boost::beast::get_lowest_layer(ws),
       boost::asio::ip::tcp::resolver(io_context).resolve(host, port)
      );
@@ -64,18 +57,15 @@ namespace joedb
 
      ws.binary(true);
 
-     boost::beast::get_lowest_layer(ws).set_option
-     (
+     boost::beast::get_lowest_layer(ws).set_option(
       boost::asio::ip::tcp::no_delay(true)
      );
 
-     boost::beast::get_lowest_layer(ws).set_option
-     (
+     boost::beast::get_lowest_layer(ws).set_option(
       boost::asio::socket_base::keep_alive(true)
      );
 
-     ws.handshake
-     (
+     ws.handshake(
       host + ":" + std::to_string(endpoint.port()),
       path
      );
@@ -104,13 +94,11 @@ namespace joedb
   };
  }
 
- Websocket_Channel::Websocket_Channel
- (
+ Websocket_Channel::Websocket_Channel(
   const std::string &host,
   const std::string &port,
   const std::string &path
- )
- : p(new detail::Websocket_Channel(host, port, path))
+ ): p(new detail::Websocket_Channel(host, port, path))
  {
  }
 

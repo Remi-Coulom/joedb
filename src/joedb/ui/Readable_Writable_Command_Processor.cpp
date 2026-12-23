@@ -9,10 +9,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Type Readable_Writable_Command_Processor::parse_type
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::istream &in,
-  std::ostream &out
- ) const
+  (
+   std::istream &in,
+   std::ostream &out
+  ) const
  {
   std::string type_name;
   in >> type_name;
@@ -26,11 +26,11 @@ namespace joedb
     return Type::reference(table_id);
   }
 
-  #define TYPE_MACRO(type, return_type, type_id, read, write)\
+#define TYPE_MACRO(type, return_type, type_id, read, write)\
   if (type_name == #type_id)\
    return Type::type_id();
-  #define TYPE_MACRO_NO_REFERENCE
-  #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#include "joedb/TYPE_MACRO.h"
 
   throw Exception("unknown type");
  }
@@ -38,15 +38,14 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Readable_Writable_Command_Processor::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
- {
-  const Status status = Data_Manipulation_Command_Processor::process_command
   (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
+ {
+  const Status status = Data_Manipulation_Command_Processor::process_command(
    command,
    parameters,
    in,
@@ -117,10 +116,11 @@ namespace joedb
 
      const Record_Id size = readable.get_size(table_id);
 
-     switch(type.get_type_id())
+     switch (type.get_type_id())
      {
-      case Type::Type_Id::null: break;
-      #define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
+      case Type::Type_Id::null:
+       break;
+#define TYPE_MACRO(type, return_type, type_id, read_method, write_method)\
       case Type::Type_Id::type_id:\
       {\
        const type value = joedb::read_##type_id(parameters);\
@@ -129,7 +129,7 @@ namespace joedb
          writable.update_##type_id(table_id, record_id, field_id, value);\
       }\
       break;
-      #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
      }
     }
    }

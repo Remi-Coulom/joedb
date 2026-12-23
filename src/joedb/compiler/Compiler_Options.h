@@ -15,36 +15,36 @@ namespace joedb
   public:
    struct Index
    {
-    bool unique;
-    std::string name;
-    Table_Id table_id;
-    std::vector<Field_Id> field_ids;
+     bool unique;
+     std::string name;
+     Table_Id table_id;
+     std::vector<Field_Id> field_ids;
 
-    bool is_trigger(const Table_Id tid, const Field_Id fid) const
-    {
-     if (tid != table_id)
-      return false;
+     bool is_trigger(const Table_Id tid, const Field_Id fid) const
+     {
+      if (tid != table_id)
+       return false;
 
-     int index = int(field_ids.size());
-     while (--index >= 0)
-      if (field_ids[index] == fid)
-       break;
+      int index = int(field_ids.size());
+      while (--index >= 0)
+       if (field_ids[index] == fid)
+        break;
 
-     if (index < 0)
-      return false;
+      if (index < 0)
+       return false;
 
-     if (unique)
-      for (auto id: field_ids)
-       if (id > fid)
-        return false;
+      if (unique)
+       for (auto id: field_ids)
+        if (id > fid)
+         return false;
 
-     return true;
-    }
+      return true;
+     }
    };
 
    struct Table_Options
    {
-    bool single_row = false;
+     bool single_row = false;
    };
 
   public:
@@ -127,7 +127,7 @@ namespace joedb
     indices.emplace_back(std::move(index));
    }
 
-   const Database &get_db() const {return db;}
+   const Database &get_db() const { return db; }
    const std::vector<std::string> &get_custom_names() const
    {
     return custom_names;
@@ -143,7 +143,7 @@ namespace joedb
     else
      return name_space.back();
    }
-   const std::vector<Index> &get_indices() const {return indices;}
+   const std::vector<Index> &get_indices() const { return indices; }
    const Table_Options &get_table_options(Table_Id table_id) const
    {
     return table_options.find(table_id)->second;

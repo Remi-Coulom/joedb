@@ -15,7 +15,7 @@ namespace joedb
   class Memory_Mapping
   {
    private:
-    void * const data;
+    void *const data;
     const size_t size;
 
    public:
@@ -30,7 +30,7 @@ namespace joedb
     Memory_Mapping(const Memory_Mapping &) = delete;
     Memory_Mapping &operator=(const Memory_Mapping &) = delete;
 
-    const char *get() const {return (const char *)data;}
+    const char *get() const { return (const char *)data; }
 
     ~Memory_Mapping()
     {
@@ -48,7 +48,7 @@ namespace joedb
     Readonly_Memory_File(detail::Memory_Mapping::get() + offset, size)
    {
    }
- }; 
+ };
 }
 
 #endif

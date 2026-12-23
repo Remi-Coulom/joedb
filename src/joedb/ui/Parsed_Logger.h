@@ -31,9 +31,9 @@ namespace joedb
   public:
    Parsed_Logger(Arguments &args, Type default_log_type = Type::clog);
 
-   Logger &get() const {return *logger;}
-   int get_log_level() const {return log_level;}
-   const std::string &get_tag() const {return tag;}
+   Logger &get() const { return *logger; }
+   int get_log_level() const { return log_level; }
+   const std::string &get_tag() const { return tag; }
  };
 }
 

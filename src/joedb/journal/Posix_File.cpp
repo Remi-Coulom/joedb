@@ -23,8 +23,7 @@
 namespace joedb
 {
 #ifndef _FILE_OFFSET_BITS
- static_assert
- (
+ static_assert(
   sizeof(off_t) == sizeof(int64_t),
   "Define the _FILE_OFFSET_BITS macro to 32 or 64 to silence this error. 64 is recommended if possible. Joedb does not check for file-size overflow."
  );
@@ -34,8 +33,7 @@ namespace joedb
  void Posix_File::throw_last_error(const char *action) const
  /////////////////////////////////////////////////////////////////////////////
  {
-  throw Exception
-  (
+  throw Exception(
    std::string(action) + ' ' + file_name + ": " + ::strerror(errno)
   );
  }
@@ -105,8 +103,7 @@ namespace joedb
 
   while (written < size)
   {
-   const ssize_t result = ::pwrite
-   (
+   const ssize_t result = ::pwrite(
     posix_fd.get_fd(),
     buffer + written,
     size - written,
@@ -186,8 +183,7 @@ namespace joedb
    fd = ::open(file_name, O_RDWR);
   else if (mode == Open_Mode::create_new)
    fd = ::open(file_name, O_RDWR | O_CREAT | O_EXCL, 00644);
-  else if
-  (
+  else if (
    mode == Open_Mode::write_existing_or_create_new ||
    mode == Open_Mode::shared_write ||
    mode == Open_Mode::write_lock ||
@@ -219,7 +215,8 @@ namespace joedb
   else if (
    mode == Open_Mode::write_existing ||
    mode == Open_Mode::create_new ||
-   mode == Open_Mode::write_existing_or_create_new)
+   mode == Open_Mode::write_existing_or_create_new
+  )
   {
    if (!try_exclusive_lock(last_position, 1))
     throw_last_error("locking");

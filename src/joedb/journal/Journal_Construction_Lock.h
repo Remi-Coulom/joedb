@@ -17,7 +17,7 @@ namespace joedb
  /// @ingroup journal
  class Journal_Construction_Lock
  {
-  friend class Writable_Journal;
+   friend class Writable_Journal;
 
   private:
    // Acquire the tail before the head, and release them in reverse order.
@@ -37,10 +37,9 @@ namespace joedb
    const int64_t size;
    Header header;
 
-   bool is_for_writable_journal() const {return for_writable_journal;}
+   bool is_for_writable_journal() const { return for_writable_journal; }
 
-   explicit Journal_Construction_Lock
-   (
+   explicit Journal_Construction_Lock(
     Abstract_File &file,
     Recovery recovery = Recovery::none
    );

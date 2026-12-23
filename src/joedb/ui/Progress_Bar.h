@@ -26,7 +26,7 @@ namespace joedb
   public:
    Progress_Bar(int64_t total, Logger &logger);
    bool print(int64_t current);
-   bool print_remaining(int64_t remaining) {return print(total - remaining);}
+   bool print_remaining(int64_t remaining) { return print(total - remaining); }
    ~Progress_Bar();
  };
 }

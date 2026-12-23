@@ -8,9 +8,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Writable_Database_cpp::Writable_Database_cpp
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Writable_Database.cpp", options)
  {
  }
@@ -154,7 +154,7 @@ namespace joedb::generator
    {
     out << "  {\n";
     out << "   const auto table = get_" << tname << "_table();\n";
-    out << "   if (table.first() != the_" <<tname << "() || table.last() != the_" << tname << "())\n";
+    out << "   if (table.first() != the_" << tname << "() || table.last() != the_" << tname << "())\n";
     out << "    throw joedb::Exception(\"Single-row constraint failure for table " << tname << "\");\n";
     out << "  }\n";
    }
@@ -215,14 +215,14 @@ namespace joedb::generator
 
      for (const auto &[fid, fname]: db.get_fields(tid))
      {
-      out << "    if (field_id == Field_Id{" << fid  << "})\n";
+      out << "    if (field_id == Field_Id{" << fid << "})\n";
       out << "    {\n";
       out << "     for (const auto record: get_" << tname << "_table())\n";
       out << "      set_" << fname << "(record, ";
 
       joedb::write_cpp_value(out, db, tid, record_id, fid);
 
-      out <<");\n";
+      out << ");\n";
       out << "    }\n";
      }
 

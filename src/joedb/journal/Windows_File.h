@@ -28,8 +28,8 @@ namespace joedb
    Windows_Handle &operator=(const Windows_Handle &) = delete;
 
    int64_t get_size() const override;
-   size_t pread(char* data, size_t size, int64_t offset) const override;
-   void pwrite(const char* data, size_t size, int64_t offset) override;
+   size_t pread(char *data, size_t size, int64_t offset) const override;
+   void pwrite(const char *data, size_t size, int64_t offset) override;
 
    void sync() override;
 

@@ -12,8 +12,7 @@
 
 namespace joedb
 {
- inline int joedb_to_json
- (
+ inline int joedb_to_json(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,

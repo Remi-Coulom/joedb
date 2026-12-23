@@ -1,0 +1,30 @@
+BasedOnStyle: LLVM
+IndentWidth: 1
+ContinuationIndentWidth: 1
+ConstructorInitializerIndentWidth: 1
+NamespaceIndentation: All
+IndentAccessModifiers: true
+EmptyLineBeforeAccessModifier: Leave
+IndentCaseLabels: true
+BreakBeforeBraces: Allman
+BreakConstructorInitializers: AfterColon
+SpaceBeforeCtorInitializerColon: false
+SpaceBeforeInheritanceColon: false
+SpaceBeforeRangeBasedForLoopColon: false
+SpaceAfterTemplateKeyword: false
+BreakTemplateDeclarations: Leave
+
+# Keep manual line breaks where possible. clang-format still moves opening parentheses.
+ColumnLimit: 0
+AlignAfterOpenBracket: BlockIndent
+AlignOperands: DontAlign
+AlignEscapedNewlines: DontAlign
+AlignTrailingComments: Leave
+AllowShortFunctionsOnASingleLine: All
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: false
+
+SkipMacroDefinitionBody: true
+SortIncludes: Never
+FixNamespaceComments: false
+ReflowComments: Never

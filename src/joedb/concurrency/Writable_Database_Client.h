@@ -17,8 +17,7 @@ namespace joedb
     Multiplexer multiplexer;
 
    public:
-    Writable_Database_Client_Data
-    (
+    Writable_Database_Client_Data(
      Abstract_File &file,
      Record_Id max_record_id,
      Recovery recovery
@@ -32,11 +31,10 @@ namespace joedb
  }
 
  /// @ingroup concurrency
- class Writable_Database_Client:
-  protected detail::Writable_Database_Client_Data,
-  public Writable_Client
+ class Writable_Database_Client: protected detail::Writable_Database_Client_Data,
+                                 public Writable_Client
  {
-  friend class Writable_Database_Client_Lock;
+   friend class Writable_Database_Client_Lock;
 
   protected:
    Writable &get_writable() override
@@ -50,8 +48,7 @@ namespace joedb
    }
 
   public:
-   Writable_Database_Client
-   (
+   Writable_Database_Client(
     Abstract_File &file,
     Connection &connection = Connection::dummy,
     Content_Check content_check = Content_Check::fast,
@@ -72,9 +69,7 @@ namespace joedb
    template<typename F> auto transaction(F transaction)
    {
     return Writable_Client::transaction([this, &transaction]()
-    {
-     return transaction(database, get_writable());
-    });
+                                        { return transaction(database, get_writable()); });
    }
  };
 

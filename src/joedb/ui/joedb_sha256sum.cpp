@@ -24,9 +24,7 @@ int main(int argc, char **argv)
   {
    joedb::File file(file_name.c_str(), joedb::Open_Mode::read_existing);
 
-   const joedb::SHA_256::Hash hash = fast ?
-    joedb::get_fast_hash(file, 0, file.get_size()) :
-    joedb::get_full_hash(file);
+   const joedb::SHA_256::Hash hash = fast ? joedb::get_fast_hash(file, 0, file.get_size()) : joedb::get_full_hash(file);
 
    for (uint32_t i = 0; i < 8; i++)
     std::cout << std::setw(8) << hash[i];

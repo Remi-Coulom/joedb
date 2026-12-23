@@ -14,7 +14,7 @@ namespace joedb
   buffer.write<int64_t>(offset);
   buffer.write<int64_t>(offset + int64_t(size));
 
-  Lock<Channel&> lock(channel);
+  Lock<Channel &> lock(channel);
   lock->write(buffer.data, buffer.index);
   lock->read(buffer.data, 9);
 
@@ -30,16 +30,16 @@ namespace joedb
   const size_t returned_size = size_t(until - offset);
 
   lock->read(data, returned_size);
-  
+
   return returned_size;
  }
 
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_Connection::raw_handshake
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal
- )
+  (
+   const Readonly_Journal &client_journal
+  )
  {
   return server_checkpoint;
  }
@@ -47,12 +47,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Server_Connection::check_matching_content
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  Content_Check content_check,
-  int64_t from,
-  int64_t until
- )
+  (
+   const Readonly_Journal &client_journal,
+   Content_Check content_check,
+   int64_t from,
+   int64_t until
+  )
  {
   log("checking hash, from = " + std::to_string(from) + ", until = " + std::to_string(until));
 
@@ -64,15 +64,14 @@ namespace joedb
   buffer.write<int64_t>(from);
   buffer.write<int64_t>(until);
 
-  buffer.write
-  (
+  buffer.write(
    content_check == Content_Check::fast
-   ? get_fast_hash(client_journal.get_file(), from, until)
-   : get_full_hash(client_journal.get_file(), from, until)
+    ? get_fast_hash(client_journal.get_file(), from, until)
+    : get_full_hash(client_journal.get_file(), from, until)
   );
 
   {
-   Lock<Channel&> lock(channel);
+   Lock<Channel &> lock(channel);
    lock->write(buffer.data, buffer.index);
    lock->read(buffer.data, 1);
   }
@@ -86,20 +85,18 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_Connection::pull
  ////////////////////////////////////////////////////////////////////////////
- (
-  Lock_Action lock_action,
-  Data_Transfer data_transfer,
-  Writable_Journal &client_journal,
-  std::chrono::milliseconds wait
- )
+  (
+   Lock_Action lock_action,
+   Data_Transfer data_transfer,
+   Writable_Journal &client_journal,
+   std::chrono::milliseconds wait
+  )
  {
-  Lock<Channel&> lock(channel);
+  Lock<Channel &> lock(channel);
 
-  const char pull_type = char('D' + int(lock_action) + 2*int(data_transfer));
+  const char pull_type = char('D' + int(lock_action) + 2 * int(data_transfer));
 
-  log("pulling, lock = " + std::to_string(int(lock_action)) +
-   ", data = " + std::to_string(int(data_transfer)) +
-   ", wait = " + std::to_string(double(wait.count()) * 0.001)  + 's');
+  log("pulling, lock = " + std::to_string(int(lock_action)) + ", data = " + std::to_string(int(data_transfer)) + ", wait = " + std::to_string(double(wait.count()) * 0.001) + 's');
 
   buffer.index = 0;
   buffer.write<char>(pull_type);
@@ -135,14 +132,14 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  int64_t Server_Connection::push
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Readonly_Journal &client_journal,
-  int64_t from,
-  int64_t until,
-  Unlock_Action unlock_action
- )
+  (
+   const Readonly_Journal &client_journal,
+   int64_t from,
+   int64_t until,
+   Unlock_Action unlock_action
+  )
  {
-  Lock<Channel&> lock(channel);
+  Lock<Channel &> lock(channel);
 
   const char push_type = char('N' + int(unlock_action));
   buffer.index = 0;
@@ -153,8 +150,7 @@ namespace joedb
   {
    Async_Reader reader = client_journal.get_async_reader(from, until);
 
-   log
-   (
+   log(
     std::string("pushing(") + push_type +
     ")... from = " + std::to_string(from) +
     ", until = " + std::to_string(until)
@@ -198,7 +194,7 @@ namespace joedb
   log("joedb::Server_Connection::unlock");
 
   {
-   Lock<Channel&> lock(channel);
+   Lock<Channel &> lock(channel);
    buffer.data[0] = 'M';
    lock->write(buffer.data, 1);
    lock->read(buffer.data, 1);

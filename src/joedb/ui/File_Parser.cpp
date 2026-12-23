@@ -168,8 +168,7 @@ namespace joedb
    if (arguments.missing())
     return nullptr;
 
-   logger.log
-   (
+   logger.log(
     "opening local file, open_mode = " +
     std::string(open_mode_strings[size_t(open_mode)])
    );

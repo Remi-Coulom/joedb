@@ -29,11 +29,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  filebuf::pos_type filebuf::seekoff
  ////////////////////////////////////////////////////////////////////////////
- (
-  off_type off,
-  std::ios_base::seekdir dir,
-  std::ios_base::openmode which
- )
+  (
+   off_type off,
+   std::ios_base::seekdir dir,
+   std::ios_base::openmode which
+  )
  {
   pos_type base = -1;
 
@@ -60,10 +60,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  filebuf::pos_type filebuf::seekpos
  ////////////////////////////////////////////////////////////////////////////
- (
-  pos_type pos,
-  std::ios_base::openmode which
- )
+  (
+   pos_type pos,
+   std::ios_base::openmode which
+  )
  {
   if (pos < 0)
    return pos_type(off_type(-1));
@@ -115,7 +115,7 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
- std::streamsize filebuf::xsgetn(char_type* s, std::streamsize count)
+ std::streamsize filebuf::xsgetn(char_type *s, std::streamsize count)
  ////////////////////////////////////////////////////////////////////////////
  {
   std::streamsize result = 0;
@@ -146,15 +146,14 @@ namespace joedb
     }
     else
      break;
-   }
-   while (count > 0);
+   } while (count > 0);
   }
 
   return result;
  }
 
  ////////////////////////////////////////////////////////////////////////////
- std::streamsize filebuf::xsputn(const char_type* s, std::streamsize count)
+ std::streamsize filebuf::xsputn(const char_type *s, std::streamsize count)
  ////////////////////////////////////////////////////////////////////////////
  {
   const ptrdiff_t available = epptr() - pptr();
@@ -240,7 +239,13 @@ namespace joedb
   if (pptr() > pbase())
   {
    Global_Logger::warning("filebuf destructor: flushing buffer");
-   try {syncp();} catch (...) {}
+   try
+   {
+    syncp();
+   }
+   catch (...)
+   {
+   }
   }
  }
 }

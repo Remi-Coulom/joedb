@@ -7,8 +7,7 @@ namespace joedb
  void Database::insert_into(Table_Id table_id, Record_Id record_id)
  ////////////////////////////////////////////////////////////////////////////
  {
-  if
-  (
+  if (
    to_underlying(record_id) < 0 ||
    (max_record_id >= Record_Id{0} && record_id > max_record_id)
   )
@@ -22,11 +21,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database::insert_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   if (max_record_id >= Record_Id{0})
    JOEDB_RELEASE_ASSERT(record_id < max_record_id && size < size_t(max_record_id));
@@ -36,10 +35,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database::delete_from
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   get_table(table_id).delete_record(record_id);
  }
@@ -47,17 +46,17 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Database::delete_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   get_table(table_id).delete_vector(record_id, size);
  }
 
  ////////////////////////////////////////////////////////////////////////////
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void Database::update_##type_id\
  (\
   Table_Id table_id,\
@@ -92,7 +91,7 @@ namespace joedb
   capacity = table.get_storage_capacity();\
   return table.get_own_##type_id##_storage(record_id, field_id);\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  Database::~Database() = default;

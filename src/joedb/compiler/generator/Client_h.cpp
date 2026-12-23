@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Client_h::Client_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Client.h", options)
  {
  }
@@ -26,7 +26,7 @@ namespace joedb::generator
 )RRR";
 
   namespace_open(out, options.get_name_space());
- out << R"RRR(
+  out << R"RRR(
  namespace detail
  {
   ///////////////////////////////////////////////////////////////////////////

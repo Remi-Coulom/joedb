@@ -16,15 +16,15 @@ namespace joedb
  /// @ingroup journal
  class Readonly_Journal
  {
-  friend class Writable_Journal;
+   friend class Writable_Journal;
 
   private:
    void read_checkpoint(const std::array<int64_t, 4> &pos, int64_t file_size);
    void pull_without_locking();
 
-   #define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
+#define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
    void perform_update_##type_id(Writable &writable);
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
   protected:
    Abstract_File &file;
@@ -44,39 +44,39 @@ namespace joedb
    Type read_type();
    std::string safe_read_string();
 
-   #define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
+#define TYPE_MACRO(cpp_type, return_type, type_id, read_method, W)\
    void read_vector_of_##type_id(cpp_type *data, size_t size);
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
-   enum class operation_t: uint8_t
+   enum class operation_t : uint8_t
    {
-    create_table  = 0x01,
-    drop_table    = 0x02,
-    add_field     = 0x03,
-    drop_field    = 0x04,
-    insert_into   = 0x05,
-    delete_from   = 0x06,
-    update        = 0x07, // deprecated
-    append        = 0x08,
-    update_last   = 0x09, // deprecated
-    comment       = 0x0a,
-    timestamp     = 0x0b,
-    rename_table  = 0x0c,
-    rename_field  = 0x0d,
-    valid_data    = 0x0e,
+    create_table = 0x01,
+    drop_table = 0x02,
+    add_field = 0x03,
+    drop_field = 0x04,
+    insert_into = 0x05,
+    delete_from = 0x06,
+    update = 0x07, // deprecated
+    append = 0x08,
+    update_last = 0x09, // deprecated
+    comment = 0x0a,
+    timestamp = 0x0b,
+    rename_table = 0x0c,
+    rename_field = 0x0d,
+    valid_data = 0x0e,
     insert_vector = 0x0f,
-    custom        = 0x10,
+    custom = 0x10,
     update_vector = 0x11, // deprecated
-    update_next   = 0x12, // deprecated
-    blob          = 0x13,
+    update_next = 0x12, // deprecated
+    blob = 0x13,
     delete_vector = 0x14,
-    updates       = 0x80,
-    #define TYPE_MACRO(t, rt, type_id, r, w)\
+    updates = 0x80,
+#define TYPE_MACRO(t, rt, type_id, r, w)\
     update_##type_id,\
     update_last_##type_id,\
     update_next_##type_id,\
     update_vector_##type_id,
-    #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
    };
 
   public:
@@ -92,13 +92,13 @@ namespace joedb
    {
    }
 
-   int64_t get_position() const {return file_buffer.get_position();}
-   int64_t get_checkpoint() const {return checkpoint_position;}
-   int64_t get_hard_checkpoint() const {return hard_checkpoint_position;}
-   bool is_empty() const {return file.get_size() == Header::ssize;}
-   bool is_shared() const {return file.is_shared();}
+   int64_t get_position() const { return file_buffer.get_position(); }
+   int64_t get_checkpoint() const { return checkpoint_position; }
+   int64_t get_hard_checkpoint() const { return hard_checkpoint_position; }
+   bool is_empty() const { return file.get_size() == Header::ssize; }
+   bool is_shared() const { return file.is_shared(); }
    int64_t pull();
-   const Abstract_File &get_file() const {return file;}
+   const Abstract_File &get_file() const { return file; }
    void replay_log(Writable &writable);
    void replay_with_checkpoint_comments(Writable &writable);
    void rewind();
@@ -130,8 +130,7 @@ namespace joedb
 
    Async_Reader get_async_reader(int64_t start_position, int64_t until_position) const
    {
-    return Async_Reader
-    (
+    return Async_Reader(
      file,
      start_position,
      until_position

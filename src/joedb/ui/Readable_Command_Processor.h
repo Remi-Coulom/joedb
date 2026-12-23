@@ -14,8 +14,7 @@ namespace joedb
   protected:
    const Readable &readable;
 
-   void write_value
-   (
+   void write_value(
     std::ostream &out,
     Table_Id table_id,
     Record_Id record_id,
@@ -25,8 +24,7 @@ namespace joedb
     joedb::write_value(out, readable, table_id, record_id, field_id);
    }
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,
@@ -36,8 +34,7 @@ namespace joedb
   public:
    static Table_Id parse_table(std::istream &in, const Readable &readable);
 
-   void print_table
-   (
+   void print_table(
     std::ostream &out,
     Table_Id table_id,
     size_t max_column_width = 0,

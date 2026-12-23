@@ -35,8 +35,7 @@ namespace joedb::generator
    static const char *get_storage_type_string(Type type);
 
   public:
-   Generator
-   (
+   Generator(
     std::string dir_name,
     std::string file_name,
     const Compiler_Options &options

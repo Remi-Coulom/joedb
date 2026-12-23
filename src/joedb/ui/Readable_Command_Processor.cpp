@@ -15,10 +15,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Table_Id Readable_Command_Processor::parse_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::istream &in,
-  const Readable &readable
- )
+  (
+   std::istream &in,
+   const Readable &readable
+  )
  {
   std::string table_name;
   in >> table_name;
@@ -31,13 +31,13 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Readable_Command_Processor::print_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  Table_Id table_id,
-  size_t max_column_width,
-  Record_Id start,
-  size_t length
- )
+  (
+   std::ostream &out,
+   Table_Id table_id,
+   size_t max_column_width,
+   Record_Id start,
+   size_t length
+  )
  {
   if (table_id != Table_Id(0))
   {
@@ -57,8 +57,7 @@ namespace joedb
    const Record_Id size = readable.get_size(table_id);
    for (Record_Id record_id{0}; record_id < size; ++record_id)
    {
-    if
-    (
+    if (
      readable.is_used(table_id, record_id) &&
      (length == 0 || (record_id >= start && record_id < start + length))
     )
@@ -105,14 +104,13 @@ namespace joedb
    out << std::string(id_width, ' ');
    for (const auto &[fid, fname]: fields)
    {
-    const Type::Type_Id type_id = readable.get_field_type
-    (
-     table_id,
-     fid
-    ).get_type_id();
+    const Type::Type_Id type_id = readable.get_field_type(
+                                           table_id,
+                                           fid
+    )
+                                   .get_type_id();
     out << ' ';
-    write_justified
-    (
+    write_justified(
      out,
      fname,
      column_width[fid],
@@ -131,15 +129,14 @@ namespace joedb
 
     for (const auto &[fid, fname]: fields)
     {
-     const Type::Type_Id type_id = readable.get_field_type
-     (
-      table_id,
-      fid
-     ).get_type_id();
+     const Type::Type_Id type_id = readable.get_field_type(
+                                            table_id,
+                                            fid
+     )
+                                    .get_type_id();
 
      out << ' ';
-     write_justified
-     (
+     write_justified(
       out,
       columns[fid][i],
       column_width[fid],
@@ -154,12 +151,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Command_Processor::Status Readable_Command_Processor::process_command
  ////////////////////////////////////////////////////////////////////////////
- (
-  const std::string_view command,
-  std::istream &parameters,
-  std::istream &in,
-  std::ostream &out
- )
+  (
+   const std::string_view command,
+   std::istream &parameters,
+   std::istream &in,
+   std::ostream &out
+  )
  {
   if (command == "table") ///////////////////////////////////////////////////
   {

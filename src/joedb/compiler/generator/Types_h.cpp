@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Types_h::Types_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Types.h", options)
  {
  }
@@ -29,22 +29,22 @@ namespace joedb::generator
 
   namespace_open(out, options.get_name_space());
 
-  static constexpr const char * const type_names[] =
-  {
-   "Writable_Database",
-   "Client",
-   "Database",
-   "File_Client",
-   "File_Database",
-   "Interpreted_File_Database",
-   "Readable",
-   "Readonly_Client",
-   "Readonly_Database",
-   "Readonly_Interpreted_File_Database",
-  };
+  static constexpr const char *const type_names[] =
+   {
+    "Writable_Database",
+    "Client",
+    "Database",
+    "File_Client",
+    "File_Database",
+    "Interpreted_File_Database",
+    "Readable",
+    "Readonly_Client",
+    "Readonly_Database",
+    "Readonly_Interpreted_File_Database",
+   };
 
   out << '\n';
-  for (const char * const type_name: type_names)
+  for (const char *const type_name: type_names)
    out << " class " << type_name << ";\n";
 
   out << R"RRR(
@@ -56,7 +56,7 @@ namespace joedb::generator
 
   const std::string ns = namespace_string(options.get_name_space()) + "::";
 
-  for (const char * const type_name: type_names)
+  for (const char *const type_name: type_names)
    out << "   using " << type_name << " = " << ns << type_name << ";\n";
 
   for (const auto &[tid, tname]: tables)

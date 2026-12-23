@@ -19,8 +19,7 @@
 
 namespace joedb
 {
- inline void dump
- (
+ inline void dump(
   Readonly_Journal &journal,
   Writable &writable,
   bool print_checkpoint
@@ -32,8 +31,7 @@ namespace joedb
    journal.replay_log(writable);
  }
 
- inline int logdump
- (
+ inline int logdump(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -64,10 +62,8 @@ namespace joedb
   {
    std::optional<Readonly_Journal> journal;
 
-   journal.emplace
-   (
-    Journal_Construction_Lock
-    (
+   journal.emplace(
+    Journal_Construction_Lock(
      file,
      ignore_header ? Recovery::ignore_header : Recovery::none
     )
@@ -86,8 +82,7 @@ namespace joedb
 
    if (schema_only)
    {
-    Selective_Writable selective_writable
-    (
+    Selective_Writable selective_writable(
      *writable,
      Selective_Writable::Mode::schema
     );

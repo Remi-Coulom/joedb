@@ -10,7 +10,7 @@ namespace joedb
  class Readonly_Database_Client: public Readonly_Client
  {
   private:
-    Database database;
+   Database database;
 
   protected:
    void read_journal() override
@@ -19,8 +19,7 @@ namespace joedb
    }
 
   public:
-   Readonly_Database_Client
-   (
+   Readonly_Database_Client(
     Abstract_File &file,
     Connection &connection = Connection::dummy,
     Content_Check content_check = Content_Check::fast,

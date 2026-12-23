@@ -12,8 +12,7 @@
 
 namespace joedb
 {
- inline int client
- (
+ inline int client(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -26,8 +25,7 @@ namespace joedb
    ? Open_Mode::shared_write
    : Open_Mode::write_existing_or_create_new;
 
-  Parsed_Client parsed_client
-  (
+  Parsed_Client parsed_client(
    logger.get(),
    default_mode,
    Parsed_Client::DB_Type::interpreted,
@@ -46,7 +44,7 @@ namespace joedb
 
   std::unique_ptr<Client_Command_Processor> interpreter;
 
-  Writable_Client *writable_client = dynamic_cast<Writable_Client*>(&client);
+  Writable_Client *writable_client = dynamic_cast<Writable_Client *>(&client);
 
   if (writable_client && !client.is_pullonly())
    interpreter.reset(new Writable_Client_Command_Processor(*writable_client));

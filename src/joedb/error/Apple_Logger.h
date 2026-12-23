@@ -17,7 +17,7 @@ namespace joedb
   public:
    Apple_Logger(std::string tag);
    Apple_Logger(const Apple_Logger &) = delete;
-   Apple_Logger&operator=(const Apple_Logger &) = delete;
+   Apple_Logger &operator=(const Apple_Logger &) = delete;
 
    void log(beman::cstring_view message) noexcept override;
 

@@ -42,10 +42,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  size_t CURL_File::pread_Callback_Data::copy
  ////////////////////////////////////////////////////////////////////////////
- (
-  char *contents,
-  size_t real_size
- )
+  (
+   char *contents,
+   size_t real_size
+  )
  {
   const size_t copy_size = std::min(size - offset, real_size);
   std::memcpy(buffer + offset, contents, copy_size);
@@ -56,12 +56,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  size_t CURL_File::pread_callback
  ////////////////////////////////////////////////////////////////////////////
- (
-  void *contents,
-  size_t size,
-  size_t nmemb,
-  void *p
- )
+  (
+   void *contents,
+   size_t size,
+   size_t nmemb,
+   void *p
+  )
  {
   const size_t real_size = size * nmemb;
   pread_Callback_Data &callback_data = *(pread_Callback_Data *)p;
@@ -86,12 +86,12 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  size_t CURL_File::copy_callback
  ////////////////////////////////////////////////////////////////////////////
- (
-  void * const contents,
-  const size_t size,
-  const size_t nmemb,
-  void * const p
- )
+  (
+   void *const contents,
+   const size_t size,
+   const size_t nmemb,
+   void *const p
+  )
  {
   const size_t real_size = size * nmemb;
   File_Iterator &file_iterator = *((File_Iterator *)p);
@@ -102,11 +102,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void CURL_File::copy_to
  ////////////////////////////////////////////////////////////////////////////
- (
-  Abstract_File &destination,
-  const int64_t start,
-  const int64_t size
- ) const
+  (
+   Abstract_File &destination,
+   const int64_t start,
+   const int64_t size
+  ) const
  {
   if (size == 0)
    return;

@@ -23,8 +23,7 @@ namespace joedb
    Server server;
 
   public:
-   Server_Data
-   (
+   Server_Data(
     Logger &logger,
     int log_level,
     const std::string &file_name,
@@ -33,8 +32,7 @@ namespace joedb
    ):
     file(file_name, Open_Mode::shared_write),
     client(file),
-    server
-    (
+    server(
      logger,
      log_level,
      1,
@@ -46,17 +44,22 @@ namespace joedb
     server.start();
    }
 
-   void join() {server.join();}
+   void join() { server.join(); }
 
    ~Server_Data()
    {
     if (server.is_started())
-     try {server.stop();} catch (...) {}
+     try
+     {
+      server.stop();
+     }
+     catch (...)
+     {
+     }
    }
  };
 
- inline int multi_server
- (
+ inline int multi_server(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -65,8 +68,7 @@ namespace joedb
  {
   Parsed_Logger logger(arguments);
 
-  const float timeout_seconds = arguments.get_option<float>
-  (
+  const float timeout_seconds = arguments.get_option<float>(
    "timeout",
    "seconds",
    0.0f
@@ -88,10 +90,8 @@ namespace joedb
   {
    const std::string file_name(arguments.get_next());
    logger.get().log("creating server for: " + file_name);
-   servers.emplace_back
-   (
-    new Server_Data
-    (
+   servers.emplace_back(
+    new Server_Data(
      logger.get(),
      log_level,
      file_name,

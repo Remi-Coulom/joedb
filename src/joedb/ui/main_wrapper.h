@@ -9,8 +9,7 @@ namespace joedb
 {
  int main_wrapper(int (*main)(Arguments &), int argc, char **argv);
 
- int main_wrapper
- (
+ int main_wrapper(
   int (*main)(Arguments &, std::istream &, std::ostream &, std::ostream &),
   int argc,
   char **argv

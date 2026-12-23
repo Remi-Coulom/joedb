@@ -17,14 +17,13 @@ namespace joedb
    std::map<Table_Id, std::string> table_names;
    Table_Id current_table_id = Table_Id(0);
 
-   static void check_identifier
-   (
+   static void check_identifier(
     const char *message,
     const std::string &name
    );
 
-   const Table& get_table(Table_Id table_id) const;
-   Table& get_table(Table_Id table_id);
+   const Table &get_table(Table_Id table_id) const;
+   Table &get_table(Table_Id table_id);
 
   public:
    //
@@ -35,27 +34,25 @@ namespace joedb
     return table_names;
    }
 
-   const std::map<Field_Id, std::string> &get_fields
-   (
+   const std::map<Field_Id, std::string> &get_fields(
     Table_Id table_id
    ) const override;
 
-   const Type &get_field_type
-   (
+   const Type &get_field_type(
     Table_Id table_id,
     Field_Id field_id
    ) const override;
 
    const Freedom_Keeper &get_freedom(Table_Id table_id) const override;
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    const type &get_##type_id\
    (\
     Table_Id table_id,\
     Record_Id record_id,\
     Field_Id field_id\
    ) const override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
    //
    // Writable override
@@ -63,8 +60,7 @@ namespace joedb
    void create_table(const std::string &name) override;
    void drop_table(Table_Id table_id) override;
    void rename_table(Table_Id table_id, const std::string &name) override;
-   void add_field
-   (
+   void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type

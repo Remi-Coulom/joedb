@@ -18,8 +18,7 @@ namespace joedb
 
   while (true)
   {
-   const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>
-   (
+   const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
     last_connection_time + period - clock::now()
    );
    if (duration.count() >= 0 && !interruptible_sleep(duration))
@@ -29,8 +28,7 @@ namespace joedb
    try
    {
     auto new_channel = connector.new_channel();
-    auto new_connection = std::make_unique<Server_Connection>
-    (
+    auto new_connection = std::make_unique<Server_Connection>(
      *new_channel,
      logger,
      connector.get_keep_alive_interval()
@@ -61,13 +59,10 @@ namespace joedb
  size_t Robust_Connection::pread(char *data, size_t size, int64_t offset) const
  {
   return try_until_success([&]()
-  {
-   return connection->pread(data, size, offset);}
-  );
+                           { return connection->pread(data, size, offset); });
  }
 
- int64_t Robust_Connection::raw_handshake
- (
+ int64_t Robust_Connection::raw_handshake(
   const Readonly_Journal &client_journal
  )
  {
@@ -75,17 +70,14 @@ namespace joedb
    throw Disconnection("Robust_Connection: handshake already performed");
 
   const int64_t result = try_until_success([&]()
-  {
-   return connection->raw_handshake(client_journal);
-  });
+                                           { return connection->raw_handshake(client_journal); });
 
   handshake_journal = &client_journal;
 
   return result;
  }
 
- void Robust_Connection::check_matching_content
- (
+ void Robust_Connection::check_matching_content(
   const Readonly_Journal &client_journal,
   Content_Check content_check,
   int64_t from,
@@ -95,13 +87,10 @@ namespace joedb
   handshake_content_check = content_check;
 
   try_until_success([&]()
-  {
-   connection->check_matching_content(client_journal, content_check, from, until);
-  });
+                    { connection->check_matching_content(client_journal, content_check, from, until); });
  }
 
- int64_t Robust_Connection::pull
- (
+ int64_t Robust_Connection::pull(
   Lock_Action lock_action,
   Data_Transfer data_transfer,
   Writable_Journal &client_journal,
@@ -109,13 +98,10 @@ namespace joedb
  )
  {
   return try_until_success([&]()
-  {
-   return connection->pull(lock_action, data_transfer, client_journal, wait);
-  });
+                           { return connection->pull(lock_action, data_transfer, client_journal, wait); });
  }
 
- int64_t Robust_Connection::push
- (
+ int64_t Robust_Connection::push(
   const Readonly_Journal &client_journal,
   int64_t from_checkpoint,
   int64_t until_checkpoint,
@@ -123,20 +109,18 @@ namespace joedb
  )
  {
   return try_until_success([&]()
-  {
-   return connection->push
-   (
-    client_journal,
-    from_checkpoint,
-    until_checkpoint,
-    unlock_action
-   );
-  });
+                           { return connection->push(
+                              client_journal,
+                              from_checkpoint,
+                              until_checkpoint,
+                              unlock_action
+                             ); });
  }
 
  void Robust_Connection::ping()
  {
-  try_until_success([&](){connection->ping();});
+  try_until_success([&]()
+                    { connection->ping(); });
  }
 
  void Robust_Connection::unlock()

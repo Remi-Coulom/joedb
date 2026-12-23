@@ -10,13 +10,13 @@ namespace joedb
  // @ingroup journal
  struct Header
  {
-  std::array<int64_t, 4> checkpoint;
-  uint32_t version;
-  std::array<char, 5> signature;
+   std::array<int64_t, 4> checkpoint;
+   uint32_t version;
+   std::array<char, 5> signature;
 
-  static constexpr std::array<char, 5> joedb{'j', 'o', 'e', 'd', 'b'};
-  static constexpr int64_t ssize = 41;
-  static constexpr size_t size = ssize;
+   static constexpr std::array<char, 5> joedb{'j', 'o', 'e', 'd', 'b'};
+   static constexpr int64_t ssize = 41;
+   static constexpr size_t size = ssize;
  };
 
  static_assert(offsetof(Header, checkpoint) == 0);

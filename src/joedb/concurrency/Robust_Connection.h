@@ -15,8 +15,8 @@ namespace joedb
  /// @ingroup concurrency
  class Robust_Connection: public Connection
  {
-  using clock = std::chrono::steady_clock;
-  using time_point = std::chrono::time_point<clock>;
+   using clock = std::chrono::steady_clock;
+   using time_point = std::chrono::time_point<clock>;
 
   private:
    const Connector &connector;
@@ -63,30 +63,27 @@ namespace joedb
     reconnect(nullptr);
    }
 
-   Channel &get_channel() {return *channel;}
+   Channel &get_channel() { return *channel; }
 
    size_t pread(char *data, size_t size, int64_t offset) const;
 
    int64_t raw_handshake(const Readonly_Journal &client_journal) override;
 
-   void check_matching_content
-   (
+   void check_matching_content(
     const Readonly_Journal &client_journal,
     Content_Check content_check,
     int64_t from,
     int64_t until
    ) override;
 
-   int64_t pull
-   (
+   int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
     std::chrono::milliseconds wait
    ) override;
 
-   int64_t push
-   (
+   int64_t push(
     const Readonly_Journal &client_journal,
     int64_t from_checkpoint,
     int64_t until_checkpoint,
@@ -96,7 +93,7 @@ namespace joedb
    void ping();
 
    void unlock() override;
-   bool is_pullonly() const override {return connection->is_pullonly();}
+   bool is_pullonly() const override { return connection->is_pullonly(); }
  };
 }
 

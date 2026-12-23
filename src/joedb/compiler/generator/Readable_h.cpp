@@ -7,9 +7,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Readable_h::Readable_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Readable.h", options)
  {
  }
@@ -69,16 +69,15 @@ namespace joedb::generator
    }
 )RRR";
 
+  for (int type_index = 1; type_index < int(Type::type_ids); type_index++)
+  {
+   const auto type_id = Type::Type_Id(type_index);
 
-   for (int type_index = 1; type_index < int(Type::type_ids); type_index++)
-   {
-    const auto type_id = Type::Type_Id(type_index);
+   out << "\n  ";
+   out << "const " << get_storage_type_string(type_id) << '&';
+   out << " get_" << get_type_string(type_id);
 
-    out << "\n  ";
-    out << "const " << get_storage_type_string(type_id) << '&';
-    out << " get_" << get_type_string(type_id);
-
-    out << R"RRR(
+   out << R"RRR(
   (
    Table_Id table_id,
    Record_Id record_id,
@@ -124,7 +123,7 @@ namespace joedb::generator
    throw joedb::Exception("unknown field");
   }
 )RRR";
-   }
+  }
 
   out << " };\n\n";
 

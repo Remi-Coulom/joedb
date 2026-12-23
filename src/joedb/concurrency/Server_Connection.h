@@ -10,8 +10,7 @@ namespace joedb
  class Server_Connection: public Server_Client, public Connection
  {
   public:
-   Server_Connection
-   (
+   Server_Connection(
     Channel &channel,
     Logger &logger = Logger::dummy_logger,
     std::chrono::milliseconds keep_alive_interval = std::chrono::seconds(0)
@@ -24,24 +23,21 @@ namespace joedb
 
    int64_t raw_handshake(const Readonly_Journal &client_journal) override;
 
-   void check_matching_content
-   (
+   void check_matching_content(
     const Readonly_Journal &client_journal,
     Content_Check content_check,
     int64_t from,
     int64_t until
    ) override;
 
-   int64_t pull
-   (
+   int64_t pull(
     Lock_Action lock_action,
     Data_Transfer data_transfer,
     Writable_Journal &client_journal,
     std::chrono::milliseconds wait = std::chrono::milliseconds(0)
    ) override;
 
-   int64_t push
-   (
+   int64_t push(
     const Readonly_Journal &client_journal,
     int64_t from,
     int64_t until,

@@ -11,7 +11,7 @@ namespace joedb
  class CURL_Easy
  {
   protected:
-   CURL * const curl;
+   CURL *const curl;
 
   public:
    CURL_Easy();
@@ -28,23 +28,21 @@ namespace joedb
 
    struct pread_Callback_Data
    {
-    char * const buffer;
-    const size_t size;
-    size_t offset;
+     char *const buffer;
+     const size_t size;
+     size_t offset;
 
-    size_t copy(char *contents, size_t real_size);
+     size_t copy(char *contents, size_t real_size);
    };
 
-   static size_t pread_callback
-   (
+   static size_t pread_callback(
     void *contents,
     size_t size,
     size_t nmemb,
     void *p
    );
 
-   static size_t copy_callback
-   (
+   static size_t copy_callback(
     void *contents,
     size_t size,
     size_t nmemb,

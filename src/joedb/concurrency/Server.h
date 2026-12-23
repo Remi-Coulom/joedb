@@ -21,8 +21,8 @@ namespace joedb
    class Session: public joedb::asio::Server::Session
    {
     private:
-     const Server &get_server() const {return *(Server *)&server;}
-     Server &get_server() {return *(Server *)&server;}
+     const Server &get_server() const { return *(Server *)&server; }
+     Server &get_server() { return *(Server *)&server; }
 
      boost::asio::steady_timer timer;
      bool locking = false;
@@ -45,8 +45,7 @@ namespace joedb
      void remove_from_queue(std::deque<Session *> &queue);
 
     public:
-     Session
-     (
+     Session(
       Server &server,
       boost::asio::local::stream_protocol::socket &&socket
      );
@@ -55,8 +54,7 @@ namespace joedb
      void cleanup() override;
    };
 
-   std::unique_ptr<joedb::asio::Server::Session> new_session
-   (
+   std::unique_ptr<joedb::asio::Server::Session> new_session(
     boost::asio::local::stream_protocol::socket &&socket
    ) override
    {
@@ -72,8 +70,7 @@ namespace joedb
    static const std::map<char, const char *> request_description;
 
   public:
-   Server
-   (
+   Server(
     Logger &logger,
     int log_level,
     int thread_count,
@@ -82,7 +79,7 @@ namespace joedb
     std::chrono::milliseconds lock_timeout
    );
 
-   bool has_client_lock() const {return bool(client_lock);}
+   bool has_client_lock() const { return bool(client_lock); }
    void cleanup_after_join() override;
 
    ~Server();

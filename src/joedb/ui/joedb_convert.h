@@ -8,8 +8,7 @@
 
 namespace joedb
 {
- inline void convert_process
- (
+ inline void convert_process(
   Readonly_Journal &input,
   Writable_Journal &output,
   int64_t checkpoint
@@ -21,8 +20,7 @@ namespace joedb
   output.soft_checkpoint();
  }
 
- inline int convert
- (
+ inline int convert(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,

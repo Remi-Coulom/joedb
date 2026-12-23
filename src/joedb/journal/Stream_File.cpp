@@ -6,10 +6,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  Stream_File::Stream_File
  /////////////////////////////////////////////////////////////////////////////
- (
-  std::streambuf &streambuf,
-  Open_Mode mode
- ):
+  (
+   std::streambuf &streambuf,
+   Open_Mode mode
+  ):
   Abstract_File(mode),
   streambuf(streambuf)
  {
@@ -19,8 +19,7 @@ namespace joedb
  int64_t Stream_File::get_size() const
  /////////////////////////////////////////////////////////////////////////////
  {
-  return streambuf.pubseekoff
-  (
+  return streambuf.pubseekoff(
    0,
    std::ios_base::end,
    std::ios_base::in
@@ -30,10 +29,10 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void Stream_File::seek
  /////////////////////////////////////////////////////////////////////////////
- (
-  int64_t offset,
-  std::ios_base::openmode which
- ) const
+  (
+   int64_t offset,
+   std::ios_base::openmode which
+  ) const
  {
   if (offset >= 0)
   {
@@ -64,8 +63,7 @@ namespace joedb
 
   while (written < size)
   {
-   const std::streamsize n = streambuf.sputn
-   (
+   const std::streamsize n = streambuf.sputn(
     data + written,
     std::streamsize(size - written)
    );

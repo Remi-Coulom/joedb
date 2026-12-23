@@ -10,13 +10,12 @@ namespace joedb
  /// @ingroup ui
  class Writable_Command_Processor: public Command_Processor
  {
-  friend class Readable_Writable_Command_Processor;
+   friend class Readable_Writable_Command_Processor;
 
   private:
    Writable &writable;
 
-   Status process_command
-   (
+   Status process_command(
     std::string_view command,
     std::istream &parameters,
     std::istream &in,

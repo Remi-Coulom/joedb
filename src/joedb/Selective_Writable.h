@@ -26,10 +26,9 @@ namespace joedb
    bool blob_found;
 
   public:
-
    Selective_Writable(Writable &writable, Mode mode);
 
-   bool has_blobs() const {return blob_found;}
+   bool has_blobs() const { return blob_found; }
 
    //
    // schema events
@@ -60,26 +59,24 @@ namespace joedb
    void insert_into(Table_Id table_id, Record_Id record_id) override;
    void delete_from(Table_Id table_id, Record_Id record_id) override;
 
-   void insert_vector
-   (
+   void insert_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   void delete_vector
-   (
+   void delete_vector(
     Table_Id table_id,
     Record_Id record_id,
     size_t size
    ) override;
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    void update_##type_id(Table_Id table_id,\
                          Record_Id record_id,\
                          Field_Id field_id,\
                          return_type value) override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
    void on_blob(Blob blob) override;
  };

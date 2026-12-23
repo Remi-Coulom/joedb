@@ -17,15 +17,14 @@ namespace joedb
    std::unique_ptr<Connection> connection;
 
   public:
-   const char *get_name() const override {return "file";}
+   const char *get_name() const override { return "file"; }
 
    std::string get_parameters_description() const override
    {
     return "<file>";
    }
 
-   Connection *build
-   (
+   Connection *build(
     Logger &logger,
     Arguments &arguments,
     Abstract_File *file

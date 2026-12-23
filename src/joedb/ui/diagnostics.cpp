@@ -41,8 +41,7 @@ namespace joedb
 
   out << "\nformat version: " << header.version;
   out << "\nsignature: ";
-  write_string
-  (
+  write_string(
    out,
    std::string_view(header.signature.data(), header.signature.size())
   );

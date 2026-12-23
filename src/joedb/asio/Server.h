@@ -57,8 +57,7 @@ namespace joedb::asio
      boost::asio::awaitable<void> write_buffer();
 
     public:
-     Session
-     (
+     Session(
       Server &server,
       boost::asio::local::stream_protocol::socket &&socket
      );
@@ -71,8 +70,7 @@ namespace joedb::asio
      virtual ~Session();
    };
 
-   virtual std::unique_ptr<Session> new_session
-   (
+   virtual std::unique_ptr<Session> new_session(
     boost::asio::local::stream_protocol::socket &&socket
    ) = 0;
 
@@ -84,14 +82,12 @@ namespace joedb::asio
    boost::asio::awaitable<void> listener();
 
   public:
-   Server
-   (
+   Server(
     Logger &logger,
     int log_level,
     int thread_count,
     std::string endpoint_path
    );
-
 
    int get_log_level() const
    {
@@ -103,7 +99,7 @@ namespace joedb::asio
     return endpoint_path;
    }
 
-   bool is_started() const noexcept {return started;}
+   bool is_started() const noexcept { return started; }
 
    void start();
    void stop();

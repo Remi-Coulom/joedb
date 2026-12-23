@@ -12,8 +12,7 @@ namespace joedb::generator
    const std::pair<Table_Id, std::string> &table;
 
   public:
-   introspection_h
-   (
+   introspection_h(
     const Compiler_Options &options,
     const std::pair<Table_Id, std::string> &table
    );

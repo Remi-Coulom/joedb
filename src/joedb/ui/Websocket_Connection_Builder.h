@@ -10,7 +10,7 @@ namespace joedb
  class Websocket_Connection_Builder: public Server_Connection_Builder
  {
   public:
-   const char *get_name() const override {return "websocket";}
+   const char *get_name() const override { return "websocket"; }
    std::string get_connection_parameters() const override
    {
     return "<host> <port> <path>";
@@ -25,8 +25,7 @@ namespace joedb
     if (arguments.missing())
      return;
 
-    connector = std::make_unique<Websocket_Connector>
-    (
+    connector = std::make_unique<Websocket_Connector>(
      std::string(host),
      std::string(port),
      std::string(path)

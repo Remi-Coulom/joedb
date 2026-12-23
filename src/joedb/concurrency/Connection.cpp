@@ -11,18 +11,16 @@ namespace joedb
   throw Content_Mismatch();
  }
 
- int64_t Connection::handshake
- (
+ int64_t Connection::handshake(
   const Readonly_Journal &client_journal,
   Content_Check content_check
  )
  {
   const int64_t checkpoint = raw_handshake(client_journal);
-  
+
   if (content_check != Content_Check::unknown)
   {
-   check_matching_content
-   (
+   check_matching_content(
     client_journal,
     content_check,
     Header::ssize,
@@ -33,16 +31,14 @@ namespace joedb
   return checkpoint;
  }
 
- int64_t Connection::raw_handshake
- (
+ int64_t Connection::raw_handshake(
   const Readonly_Journal &client_journal
  )
  {
   return client_journal.get_checkpoint();
  }
 
- void Connection::check_matching_content
- (
+ void Connection::check_matching_content(
   const Readonly_Journal &client_journal,
   Content_Check content_check,
   int64_t from,
@@ -51,8 +47,7 @@ namespace joedb
  {
  }
 
- int64_t Connection::pull
- (
+ int64_t Connection::pull(
   Lock_Action lock_action,
   Data_Transfer data_transfer,
   Writable_Journal &client_journal,
@@ -62,8 +57,7 @@ namespace joedb
   return client_journal.get_checkpoint();
  }
 
- int64_t Connection::push
- (
+ int64_t Connection::push(
   const Readonly_Journal &client_journal,
   int64_t from,
   int64_t until,

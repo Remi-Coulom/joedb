@@ -14,8 +14,7 @@ namespace joedb::generator
    const std::vector<Procedure> &procedures;
 
   public:
-   RPC_Client_h
-   (
+   RPC_Client_h(
     const Compiler_Options &options,
     const std::vector<Procedure> &procedures
    );

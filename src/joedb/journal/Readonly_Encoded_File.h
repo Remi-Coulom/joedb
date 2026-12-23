@@ -24,10 +24,9 @@ namespace joedb
 
    Decoder &decoder;
 
-   size_t pread(char * buffer, size_t size, int64_t offset) const override;
+   size_t pread(char *buffer, size_t size, int64_t offset) const override;
 
-   Readonly_Encoded_File
-   (
+   Readonly_Encoded_File(
     Decoder &decoder,
     const db::encoded_file::Database &db,
     const Abstract_File &blob_reader,
@@ -35,8 +34,7 @@ namespace joedb
    );
 
   public:
-   Readonly_Encoded_File
-   (
+   Readonly_Encoded_File(
     Decoder &decoder,
     const db::encoded_file::Database &db,
     const Abstract_File &blob_reader

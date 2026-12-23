@@ -5,8 +5,7 @@
 
 namespace joedb::generator
 {
- Signatures_h::Signatures_h
- (
+ Signatures_h::Signatures_h(
   const Compiler_Options &options,
   const std::vector<Procedure> &procedures
  ):

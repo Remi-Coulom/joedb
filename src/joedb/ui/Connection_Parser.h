@@ -24,8 +24,7 @@ namespace joedb
 
    void print_help(std::ostream &out) const;
 
-   Connection *build
-   (
+   Connection *build(
     Logger &logger,
     Arguments &arguments,
     Abstract_File *file

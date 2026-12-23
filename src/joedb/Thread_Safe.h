@@ -10,14 +10,14 @@ namespace joedb
 
  template<typename T> class Thread_Safe
  {
-  friend class Lock<T>;
+   friend class Lock<T>;
 
   private:
    std::mutex mutex;
    T t;
 
   public:
-   template<class... Arguments> Thread_Safe(Arguments &&... a):
+   template<class... Arguments> Thread_Safe(Arguments &&...a):
     t(std::forward<Arguments>(a)...)
    {
    }
@@ -34,12 +34,12 @@ namespace joedb
    {
    }
 
-   operator std::unique_lock<std::mutex> &() {return lock;}
+   operator std::unique_lock<std::mutex> &() { return lock; }
 
-   auto *operator->() const {return &t;}
-   auto *operator->() {return &t;}
-   auto &operator*() const {return t;}
-   auto &operator*() {return t;}
+   auto *operator->() const { return &t; }
+   auto *operator->() { return &t; }
+   auto &operator*() const { return t; }
+   auto &operator*() { return t; }
  };
 }
 

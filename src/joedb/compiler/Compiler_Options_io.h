@@ -8,8 +8,7 @@ namespace joedb
  class Compiler_Options;
 
  /// @ingroup compiler
- void parse_compiler_options
- (
+ void parse_compiler_options(
   std::istream &in,
   Compiler_Options &compiler_options,
   std::ostream &err

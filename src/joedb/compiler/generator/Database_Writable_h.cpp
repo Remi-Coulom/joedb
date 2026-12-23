@@ -9,9 +9,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Database_Writable_h::Database_Writable_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Database_Writable.h", options)
  {
  }

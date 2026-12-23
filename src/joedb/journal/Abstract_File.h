@@ -18,8 +18,8 @@ namespace joedb
    Open_Mode mode;
 
   protected:
-   void make_readonly() {mode = Open_Mode::read_existing;}
-   void make_writable() {mode = Open_Mode::write_existing;}
+   void make_readonly() { mode = Open_Mode::read_existing; }
+   void make_writable() { mode = Open_Mode::write_existing; }
    static constexpr int64_t last_position = (1ULL << 63) - 1;
 
   public:
@@ -44,13 +44,13 @@ namespace joedb
    }
 
    /// Get the size of the file, or -1 if it is unknown
-   virtual int64_t get_size() const {return -1;}
+   virtual int64_t get_size() const { return -1; }
 
    /// Read a range of bytes
    ///
    /// The returned value may be less than size, even if the end of the file
    /// is not reached. 0 is returned if the end of the file is reached.
-   virtual size_t pread(char *data, size_t size, int64_t offset) const {return 0;}
+   virtual size_t pread(char *data, size_t size, int64_t offset) const { return 0; }
 
    /// Fill the buffer, or throw if the end of the file is reached.
    void full_pread(char *data, size_t size, int64_t offset) const;
@@ -62,7 +62,7 @@ namespace joedb
    virtual void sync() {}
 
    /// Write data durably (no file-size change)
-   virtual void datasync() {sync();}
+   virtual void datasync() { sync(); }
 
    /// Lock a range of bytes for reading (prevents writes, not reads)
    virtual void shared_lock(int64_t start, int64_t size) {}
@@ -73,30 +73,27 @@ namespace joedb
    /// Remove a lock. The range should match the range of a corresponding lock
    virtual void unlock(int64_t start, int64_t size) noexcept {}
 
-   void exclusive_lock_tail() {exclusive_lock(last_position, 1);}
-   void unlock_tail() noexcept {unlock(last_position, 1);}
+   void exclusive_lock_tail() { exclusive_lock(last_position, 1); }
+   void unlock_tail() noexcept { unlock(last_position, 1); }
 
-   void exclusive_lock_head() {exclusive_lock(0, 1);}
-   void shared_lock_head() {shared_lock(0, 1);}
-   void unlock_head() noexcept {unlock(0, 1);}
+   void exclusive_lock_head() { exclusive_lock(0, 1); }
+   void shared_lock_head() { shared_lock(0, 1); }
+   void unlock_head() noexcept { unlock(0, 1); }
 
-   std::string read_blob
-   (
+   std::string read_blob(
     Blob blob,
     int64_t max_size = std::numeric_limits<int64_t>::max()
    ) const;
 
    static void reading_past_end_of_file();
 
-   virtual void copy_to
-   (
+   virtual void copy_to(
     Abstract_File &destination,
     int64_t start,
     int64_t size
    ) const;
 
-   virtual bool equal_to
-   (
+   virtual bool equal_to(
     const Abstract_File &destination,
     int64_t from,
     int64_t until

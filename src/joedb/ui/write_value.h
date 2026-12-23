@@ -10,8 +10,7 @@ namespace joedb
  class Readable;
 
  /// @ingroup ui
- void write_value
- (
+ void write_value(
   std::ostream &out,
   const Readable &readable,
   Table_Id table_id,

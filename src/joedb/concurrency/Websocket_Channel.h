@@ -23,8 +23,7 @@ namespace joedb
    const std::unique_ptr<detail::Websocket_Channel> p;
 
   public:
-   Websocket_Channel
-   (
+   Websocket_Channel(
     const std::string &host,
     const std::string &port,
     const std::string &path

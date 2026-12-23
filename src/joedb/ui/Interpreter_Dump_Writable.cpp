@@ -10,22 +10,22 @@ namespace joedb
  void Interpreter_Writable::write_type(Type type)
  ////////////////////////////////////////////////////////////////////////////
  {
-  switch(type.get_type_id())
+  switch (type.get_type_id())
   {
    case Type::Type_Id::null:
     out << "null";
-   break;
+    break;
 
-   #define TYPE_MACRO(type, return_type, type_id, read, write)\
+#define TYPE_MACRO(type, return_type, type_id, read, write)\
    case Type::Type_Id::type_id:\
     out << #type_id;\
    break;
-   #define TYPE_MACRO_NO_REFERENCE
-   #include "joedb/TYPE_MACRO.h"
+#define TYPE_MACRO_NO_REFERENCE
+#include "joedb/TYPE_MACRO.h"
 
    case Type::Type_Id::reference:
     out << "references " << schema.get_table_name(type.get_table_id());
-   break;
+    break;
   }
  }
 
@@ -53,10 +53,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::rename_table
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   const std::string &name
+  )
  {
   out << "rename_table " << schema.get_table_name(table_id);
   out << ' ' << name << '\n';
@@ -65,11 +65,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::add_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  const std::string &name,
-  Type type
- )
+  (
+   Table_Id table_id,
+   const std::string &name,
+   Type type
+  )
  {
   out << "add_field " << schema.get_table_name(table_id);
   out << ' ' << name << ' ';
@@ -80,10 +80,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::drop_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id
+  )
  {
   out << "drop_field " << schema.get_table_name(table_id) << ' ';
   out << schema.get_field_name(table_id, field_id) << '\n';
@@ -92,11 +92,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::rename_field
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Field_Id field_id,
-  const std::string &name
- )
+  (
+   Table_Id table_id,
+   Field_Id field_id,
+   const std::string &name
+  )
  {
   out << "rename_field " << schema.get_table_name(table_id) << ' ';
   out << schema.get_field_name(table_id, field_id) << ' ' << name << '\n';
@@ -136,10 +136,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::insert_into
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   out << "insert_into " << schema.get_table_name(table_id) << ' ';
   out << record_id << '\n';
@@ -148,10 +148,10 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::delete_from
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id
+  )
  {
   out << "delete_from " << schema.get_table_name(table_id) << ' ';
   out << record_id << '\n';
@@ -160,11 +160,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::insert_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   out << "insert_vector " << schema.get_table_name(table_id) << ' ';
   out << record_id << ' ' << size << '\n';
@@ -173,11 +173,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::delete_vector
  ////////////////////////////////////////////////////////////////////////////
- (
-  Table_Id table_id,
-  Record_Id record_id,
-  size_t size
- )
+  (
+   Table_Id table_id,
+   Record_Id record_id,
+   size_t size
+  )
  {
   out << "delete_vector " << schema.get_table_name(table_id) << ' ';
   out << record_id << ' ' << size << '\n';
@@ -186,19 +186,19 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::write_update
  ////////////////////////////////////////////////////////////////////////////
- (
-  const char *command,
-  Table_Id table_id,
-  Record_Id record_id,
-  Field_Id field_id
- )
+  (
+   const char *command,
+   Table_Id table_id,
+   Record_Id record_id,
+   Field_Id field_id
+  )
  {
   out << command << schema.get_table_name(table_id) << ' ';
   out << record_id << ' ';
   out << schema.get_field_name(table_id, field_id) << ' ';
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void Interpreter_Writable::update_##type_id\
  (\
   Table_Id table_id,\
@@ -229,7 +229,7 @@ namespace joedb
   }\
   out << '\n';\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  ////////////////////////////////////////////////////////////////////////////
  void Interpreter_Writable::on_blob(Blob blob)

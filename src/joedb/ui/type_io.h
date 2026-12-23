@@ -18,8 +18,7 @@ namespace joedb
 
  size_t utf8_display_size(std::string_view s);
  uint32_t read_utf8_char(size_t &i, std::string_view s);
- void write_justified
- (
+ void write_justified(
   std::ostream &out,
   std::string_view s,
   size_t width,
@@ -74,7 +73,7 @@ namespace joedb
   return read_underlying(in, record_id);
  }
 
- #define PRIMITIVE_IO(type, type_id)\
+#define PRIMITIVE_IO(type, type_id)\
  inline type read_##type_id(std::istream &in)\
  {type value = type(); in >> value; return value;}\
  inline void write_##type_id(std::ostream &out, type value)\
@@ -87,7 +86,7 @@ namespace joedb
  PRIMITIVE_IO(double, float64)
  PRIMITIVE_IO(int16_t, int16)
 
- #undef PRIMITIVE_IO
+#undef PRIMITIVE_IO
 
  /// @}
 }

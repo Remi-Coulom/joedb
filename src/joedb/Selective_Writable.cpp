@@ -26,31 +26,25 @@ namespace joedb
    writable.drop_table(table_id);
  }
 
- void Selective_Writable::rename_table(Table_Id table_id,
-                   const std::string &name)
+ void Selective_Writable::rename_table(Table_Id table_id, const std::string &name)
  {
   if (mode & schema)
    writable.rename_table(table_id, name);
  }
 
- void Selective_Writable::add_field(Table_Id table_id,
-                const std::string &name,
-                Type type)
+ void Selective_Writable::add_field(Table_Id table_id, const std::string &name, Type type)
  {
   if (mode & schema)
    writable.add_field(table_id, name, type);
  }
 
- void Selective_Writable::drop_field(Table_Id table_id,
-                 Field_Id field_id)
+ void Selective_Writable::drop_field(Table_Id table_id, Field_Id field_id)
  {
   if (mode & schema)
    writable.drop_field(table_id, field_id);
  }
 
- void Selective_Writable::rename_field(Table_Id table_id,
-                   Field_Id field_id,
-                   const std::string &name)
+ void Selective_Writable::rename_field(Table_Id table_id, Field_Id field_id, const std::string &name)
  {
   if (mode & schema)
    writable.rename_field(table_id, field_id, name);
@@ -123,8 +117,7 @@ namespace joedb
    writable.delete_from(table_id, record_id);
  }
 
- void Selective_Writable::insert_vector
- (
+ void Selective_Writable::insert_vector(
   Table_Id table_id,
   Record_Id record_id,
   size_t size
@@ -134,8 +127,7 @@ namespace joedb
    writable.insert_vector(table_id, record_id, size);
  }
 
- void Selective_Writable::delete_vector
- (
+ void Selective_Writable::delete_vector(
   Table_Id table_id,
   Record_Id record_id,
   size_t size
@@ -145,7 +137,7 @@ namespace joedb
    writable.delete_vector(table_id, record_id, size);
  }
 
- #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
  void Selective_Writable::update_##type_id(Table_Id table_id,\
                        Record_Id record_id,\
                        Field_Id field_id,\
@@ -154,7 +146,7 @@ namespace joedb
   if (mode & data)\
    writable.update_##type_id(table_id, record_id, field_id, value);\
  }
- #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
  void Selective_Writable::on_blob(Blob blob)
  {

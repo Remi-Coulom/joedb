@@ -44,15 +44,13 @@ namespace joedb
    Readable_Writable_Command_Processor readable_writable_command_processor;
 
   public:
-   Interpreter
-   (
+   Interpreter(
     const Readable &readable,
     Writable &writable,
     Record_Id max_record_id
    ):
     writable_command_processor(writable),
-    readable_writable_command_processor
-    (
+    readable_writable_command_processor(
      readable,
      writable,
      max_record_id

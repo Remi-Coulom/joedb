@@ -10,7 +10,7 @@ namespace joedb
  class Local_Connection_Builder: public Server_Connection_Builder
  {
   public:
-   const char *get_name() const override {return "local";}
+   const char *get_name() const override { return "local"; }
 
    std::string get_connection_parameters() const override
    {

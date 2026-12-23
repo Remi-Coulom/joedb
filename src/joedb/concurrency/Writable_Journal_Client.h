@@ -13,8 +13,7 @@ namespace joedb
     Writable_Journal data_journal;
 
    public:
-    Writable_Journal_Client_Data
-    (
+    Writable_Journal_Client_Data(
      Abstract_File &file,
      Recovery recovery
     ):
@@ -25,9 +24,8 @@ namespace joedb
  }
 
  /// @ingroup concurrency
- class Writable_Journal_Client:
-  protected detail::Writable_Journal_Client_Data,
-  public Writable_Client
+ class Writable_Journal_Client: protected detail::Writable_Journal_Client_Data,
+                                public Writable_Client
  {
   protected:
    void read_journal() override
@@ -36,8 +34,7 @@ namespace joedb
    }
 
   public:
-   Writable_Journal_Client
-   (
+   Writable_Journal_Client(
     Abstract_File &file,
     Connection &connection = Connection::dummy,
     Content_Check content_check = Content_Check::fast,
@@ -52,9 +49,7 @@ namespace joedb
    template<typename F> auto transaction(F transaction)
    {
     return Writable_Client::transaction([this, &transaction]()
-    {
-     return transaction(data_journal);
-    });
+                                        { return transaction(data_journal); });
    }
  };
 }

@@ -6,10 +6,10 @@ namespace joedb::detail
  /////////////////////////////////////////////////////////////////////////////
  Portable_File_Buffer::Portable_File_Buffer
  /////////////////////////////////////////////////////////////////////////////
- (
-  const char * const file_name,
-  const Open_Mode mode
- )
+  (
+   const char *const file_name,
+   const Open_Mode mode
+  )
  {
   constexpr auto in = std::ios::binary | std::ios::in;
   constexpr auto overwrite = in | std::ios::out | std::ios::trunc;
@@ -33,20 +33,18 @@ namespace joedb::detail
 #endif
    filebuf.open(file_name, create);
   }
-  else if
-  (
+  else if (
    mode == Open_Mode::write_existing_or_create_new ||
    mode == Open_Mode::shared_write ||
    mode == Open_Mode::write_lock
   )
   {
    filebuf.open(file_name, in | std::ios::out) ||
-   filebuf.open(file_name, create);
+    filebuf.open(file_name, create);
   }
   else
   {
-   throw Exception
-   (
+   throw Exception(
     std::string(file_name) + ": unsupported mode for Portable_File"
    );
   }

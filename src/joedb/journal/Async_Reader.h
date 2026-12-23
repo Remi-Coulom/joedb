@@ -19,10 +19,10 @@ namespace joedb
 
    size_t read(char *buffer, size_t capacity);
 
-   bool is_end_of_file() const {return end_of_file;}
-   int64_t get_end() const {return end;}
-   int64_t get_current() const {return current;}
-   int64_t get_remaining() const {return end - current;}
+   bool is_end_of_file() const { return end_of_file; }
+   int64_t get_end() const { return end; }
+   int64_t get_current() const { return current; }
+   int64_t get_remaining() const { return end - current; }
  };
 }
 

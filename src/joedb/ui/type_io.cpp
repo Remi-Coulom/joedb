@@ -51,7 +51,7 @@ namespace joedb
      char c0;
      if (!in.get(c1).get(c0))
       return result;
-     const uint8_t n2 = uint8_t(c  - '0');
+     const uint8_t n2 = uint8_t(c - '0');
      const uint8_t n1 = uint8_t(c1 - '0');
      const uint8_t n0 = uint8_t(c0 - '0');
      c = char((n2 << 6) | (n1 << 3) | n0);
@@ -135,22 +135,22 @@ namespace joedb
   if ((p[0] & 0xe0) == 0xc0 && i + 1 < s.size())
   {
    result = (uint32_t(p[0]) << 6) +
-            (uint32_t(p[1])     ) - uint32_t(0x3080UL);
+    (uint32_t(p[1])) - uint32_t(0x3080UL);
    i += 2;
   }
   else if ((p[0] & 0xf0) == 0xe0 && i + 2 < s.size())
   {
    result = (uint32_t(p[0]) << 12) +
-            (uint32_t(p[1]) <<  6) +
-            (uint32_t(p[2])      ) - uint32_t(0xe2080UL);
+    (uint32_t(p[1]) << 6) +
+    (uint32_t(p[2])) - uint32_t(0xe2080UL);
    i += 3;
   }
   else if ((p[0] & 0xf8) == 0xf0 && i + 3 < s.size())
   {
    result = (uint32_t(p[0]) << 18) +
-            (uint32_t(p[1]) << 12) +
-            (uint32_t(p[2]) <<  6) +
-            (uint32_t(p[3])      ) - uint32_t(0x3c82080UL);
+    (uint32_t(p[1]) << 12) +
+    (uint32_t(p[2]) << 6) +
+    (uint32_t(p[3])) - uint32_t(0x3c82080UL);
    i += 4;
   }
   else
@@ -165,12 +165,12 @@ namespace joedb
  /////////////////////////////////////////////////////////////////////////////
  void write_justified
  /////////////////////////////////////////////////////////////////////////////
- (
-  std::ostream &out,
-  const std::string_view s,
-  size_t width,
-  bool flush_left
- )
+  (
+   std::ostream &out,
+   const std::string_view s,
+   size_t width,
+   bool flush_left
+  )
  {
   size_t length = 0;
   std::string displayed;

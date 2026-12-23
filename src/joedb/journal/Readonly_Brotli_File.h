@@ -22,9 +22,8 @@ namespace joedb
  }
 
  /// @ingroup journal
- class Readonly_Brotli_File:
-  private detail::Readonly_Brotli_File_Data,
-  public Readonly_Encoded_File
+ class Readonly_Brotli_File: private detail::Readonly_Brotli_File_Data,
+                             public Readonly_Encoded_File
  {
   public:
    Readonly_Brotli_File(const char *file_name);

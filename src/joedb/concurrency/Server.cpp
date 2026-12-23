@@ -15,28 +15,28 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  const std::map<char, const char *> Server::request_description
  ////////////////////////////////////////////////////////////////////////////
- {
-  {'H', "get fast SHA-256 hash code"},
-  {'I', "get full SHA-256 hash code"},
-  {'r', "read a range of bytes"},
-  {'D', "get checkpoint"},
-  {'E', "lock"},
-  {'F', "pull"},
-  {'G', "lock_pull"},
-  {'L', "lock"},
-  {'M', "unlock"},
-  {'N', "lock_push"},
-  {'O', "push_unlock"},
-  {'Q', "quit"}
- };
+  {
+   {'H', "get fast SHA-256 hash code"},
+   {'I', "get full SHA-256 hash code"},
+   {'r', "read a range of bytes"},
+   {'D', "get checkpoint"},
+   {'E', "lock"},
+   {'F', "pull"},
+   {'G', "lock_pull"},
+   {'L', "lock"},
+   {'M', "unlock"},
+   {'N', "lock_push"},
+   {'O', "push_unlock"},
+   {'Q', "quit"}
+  };
 
  ////////////////////////////////////////////////////////////////////////////
  Server::Session::Session
  ////////////////////////////////////////////////////////////////////////////
- (
-  Server &server,
-  boost::asio::local::stream_protocol::socket &&socket
- ):
+  (
+   Server &server,
+   boost::asio::local::stream_protocol::socket &&socket
+  ):
   joedb::asio::Server::Session(server, std::move(socket)),
   timer(strand),
   lock_timeout_timer(strand)
@@ -88,8 +88,7 @@ namespace joedb
     get_server().lock_waiters.emplace_back(this);
     {
      boost::system::error_code ec;
-     co_await timer.async_wait
-     (
+     co_await timer.async_wait(
       boost::asio::redirect_error(boost::asio::use_awaitable, ec)
      );
     }
@@ -149,8 +148,7 @@ namespace joedb
   if (locking && get_server().lock_timeout.count() > 0)
   {
    lock_timeout_timer.expires_after(get_server().lock_timeout);
-   lock_timeout_timer.async_wait
-   (
+   lock_timeout_timer.async_wait(
     [this](std::error_code error)
     {
      if (!error)
@@ -182,8 +180,7 @@ namespace joedb
  boost::asio::awaitable<void> Server::Session::send(Async_Reader reader)
  ///////////////////////////////////////////////////////////////////////////
  {
-  log
-  (
+  log(
    "sending to client, from = " + std::to_string(reader.get_current()) +
    ", until = " + std::to_string(reader.get_end())
   );
@@ -194,8 +191,7 @@ namespace joedb
 
   while (buffer.index + reader.get_remaining() > 0)
   {
-   buffer.index += reader.read
-   (
+   buffer.index += reader.read(
     buffer.data + buffer.index,
     buffer.size - buffer.index
    );
@@ -226,13 +222,12 @@ namespace joedb
 
   if (from < until && from < journal.get_checkpoint())
   {
-   if
-   (
+   if (
     from < 0 ||
     until > journal.get_checkpoint() ||
     hash != (buffer.data[0] == 'H' // ??? takes_time
-    ? get_fast_hash(journal.get_file(), from, until)
-    : get_full_hash(journal.get_file(), from, until))
+              ? get_fast_hash(journal.get_file(), from, until)
+              : get_full_hash(journal.get_file(), from, until))
    )
    {
     buffer.data[0] = 'h';
@@ -241,8 +236,7 @@ namespace joedb
 
   if (get_server().log_level > 2)
   {
-   log
-   (
+   log(
     "hash from = " + std::to_string(from) + ", until = " + std::to_string(until) +
     ", result = " + buffer.data[0]
    );
@@ -297,8 +291,7 @@ namespace joedb
   if (from > until)
    from = until;
 
-  co_await send
-  (
+  co_await send(
    get_server().client.get_journal().get_async_reader(from, until)
   );
  }
@@ -306,10 +299,10 @@ namespace joedb
  ///////////////////////////////////////////////////////////////////////////
  boost::asio::awaitable<void> Server::Session::pull
  ///////////////////////////////////////////////////////////////////////////
- (
-  bool lock_before,
-  bool send_data
- )
+  (
+   bool lock_before,
+   bool send_data
+  )
  {
   co_await read_buffer(1, 16);
 
@@ -322,16 +315,14 @@ namespace joedb
   if (!get_server().client_lock)
    get_server().client.pull(); // ??? takes_time
 
-  if
-  (
+  if (
    wait.count() > 0 &&
    pull_checkpoint == get_server().client.get_journal_checkpoint()
   )
   {
    if (get_server().log_level > 2)
    {
-    log
-    (
+    log(
      "waiting at checkpoint = " + std::to_string(pull_checkpoint) +
      " for " + std::to_string(double(wait.count()) * 0.001) + 's'
     );
@@ -342,8 +333,7 @@ namespace joedb
    get_server().pull_waiters.emplace_back(this);
    {
     boost::system::error_code ec;
-    co_await timer.async_wait
-    (
+    co_await timer.async_wait(
      boost::asio::redirect_error(boost::asio::use_awaitable, ec)
     );
    }
@@ -356,8 +346,7 @@ namespace joedb
   if (!send_data)
    pull_checkpoint = get_server().client.get_journal_checkpoint();
 
-  co_await send
-  (
+  co_await send(
    get_server().client.get_journal().get_async_tail_reader(pull_checkpoint)
   );
  }
@@ -365,9 +354,9 @@ namespace joedb
  ///////////////////////////////////////////////////////////////////////////
  boost::asio::awaitable<void> Server::Session::push
  ///////////////////////////////////////////////////////////////////////////
- (
-  bool unlock_after
- )
+  (
+   bool unlock_after
+  )
  {
   co_await read_buffer(1, 16);
 
@@ -387,10 +376,8 @@ namespace joedb
   }
 
   const bool conflict =
-  (
-   !locking ||
-   from != get_server().client.get_journal().get_checkpoint()
-  );
+   (!locking ||
+    from != get_server().client.get_journal().get_checkpoint());
 
   push_status = buffer.data[0];
   push_writer.reset();
@@ -404,8 +391,7 @@ namespace joedb
 
   if (get_server().log_level > 2)
   {
-   log
-   (
+   log(
     "receiving from client, from = " + std::to_string(from) +
     ", until = " + std::to_string(until)
    );
@@ -418,8 +404,7 @@ namespace joedb
   {
    refresh_lock_timeout();
 
-   const size_t size = co_await read_buffer
-   (
+   const size_t size = co_await read_buffer(
     0,
     size_t(std::min(remaining_size, int64_t(buffer.size)))
    );
@@ -483,30 +468,36 @@ namespace joedb
 
    switch (code)
    {
-    case 'H': case 'I':
+    case 'H':
+    case 'I':
      co_await check_hash();
-    break;
+     break;
 
     case 'r':
      co_await read();
-    break;
+     break;
 
-    case 'D': case 'E': case 'F': case 'G':
+    case 'D':
+    case 'E':
+    case 'F':
+    case 'G':
      co_await pull(code & 1, code & 2);
-    break;
+     break;
 
     case 'M':
      unlock();
      co_await write_buffer();
-    break;
+     break;
 
-    case 'N': case 'O':
+    case 'N':
+    case 'O':
      co_await push(code == 'O');
-    break;
+     break;
 
-    case 'Q': default:
+    case 'Q':
+    default:
      co_return;
-    break;
+     break;
    }
   }
  }
@@ -514,17 +505,17 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Server::Server
  ////////////////////////////////////////////////////////////////////////////
- (
-  Logger &logger,
-  int log_level,
-  int thread_count,
-  std::string endpoint_path,
-  Client &client,
-  std::chrono::milliseconds lock_timeout
- ):
+  (
+   Logger &logger,
+   int log_level,
+   int thread_count,
+   std::string endpoint_path,
+   Client &client,
+   std::chrono::milliseconds lock_timeout
+  ):
   joedb::asio::Server(logger, log_level, thread_count, std::move(endpoint_path)),
   client(client),
-  writable_client(dynamic_cast<Writable_Client*>(&client)),
+  writable_client(dynamic_cast<Writable_Client *>(&client)),
   lock_timeout(lock_timeout),
   locked(false)
  {

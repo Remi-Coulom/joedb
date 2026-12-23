@@ -15,8 +15,7 @@
 
 namespace joedb
 {
- inline int server
- (
+ inline int server(
   Arguments &arguments,
   std::istream &in,
   std::ostream &out,
@@ -36,15 +35,13 @@ namespace joedb
    }
   }
 
-  const std::string_view endpoint_path = arguments.get_string_option
-  (
+  const std::string_view endpoint_path = arguments.get_string_option(
    "socket",
    "endpoint_path",
    default_endpoint_path.c_str()
   );
 
-  const float timeout_seconds = arguments.get_option<float>
-  (
+  const float timeout_seconds = arguments.get_option<float>(
    "timeout",
    "seconds",
    0.0f
@@ -52,8 +49,7 @@ namespace joedb
 
   const Open_Mode default_open_mode = Open_Mode::write_existing_or_create_new;
 
-  Parsed_Client parsed_client
-  (
+  Parsed_Client parsed_client(
    logger.get(),
    default_open_mode,
    Parsed_Client::DB_Type::none,
@@ -70,16 +66,14 @@ namespace joedb
 
   Client &client = *parsed_client.get();
 
-  logger.get().log
-  (
+  logger.get().log(
    "creating server, endpoint_path = " + std::string(endpoint_path) +
    "; timeout = " + std::to_string(timeout_seconds)
   );
 
   const int thread_count = 1;
 
-  Server server
-  (
+  Server server(
    logger.get(),
    logger.get_log_level(),
    thread_count,

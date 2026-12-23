@@ -22,7 +22,7 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
- void Server_Client::locked_ping(Lock<Channel&> &lock)
+ void Server_Client::locked_ping(Lock<Channel &> &lock)
  ////////////////////////////////////////////////////////////////////////////
  {
   static const std::array<char, 17> write_buffer = {'D'};
@@ -43,7 +43,7 @@ namespace joedb
   buffer.write<int64_t>(protocol_version);
 
   {
-   Lock<Channel&> lock(channel);
+   Lock<Channel &> lock(channel);
    lock->write(buffer.data, buffer.index);
    lock->read(buffer.data, 5 + 8 + 8 + 8 + 1);
   }
@@ -74,8 +74,7 @@ namespace joedb
   else
    throw Exception("Unexpected server mode");
 
-  log
-  (
+  log(
    "server_checkpoint = " + std::to_string(server_checkpoint) +
    "; mode = " + mode
   );
@@ -84,14 +83,13 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  void Server_Client::download
  ////////////////////////////////////////////////////////////////////////////
- (
-  Async_Writer &writer,
-  Lock<Channel&> &lock,
-  int64_t size
- ) const
- {
-  Progress_Bar progress_bar
   (
+   Async_Writer &writer,
+   Lock<Channel &> &lock,
+   int64_t size
+  ) const
+ {
+  Progress_Bar progress_bar(
    size,
    *const_cast<Logger *>(static_cast<const Logger *>(this))
   );
@@ -110,11 +108,11 @@ namespace joedb
  ////////////////////////////////////////////////////////////////////////////
  Server_Client::Server_Client
  ////////////////////////////////////////////////////////////////////////////
- (
-  Channel &channel,
-  Logger &logger,
-  std::chrono::milliseconds keep_alive_interval
- ):
+  (
+   Channel &channel,
+   Logger &logger,
+   std::chrono::milliseconds keep_alive_interval
+  ):
   keep_alive(*this, keep_alive_interval),
   channel(channel),
   logger(logger),
@@ -132,7 +130,7 @@ namespace joedb
   keep_alive.stop();
 
   {
-   Lock<Channel&> lock(channel);
+   Lock<Channel &> lock(channel);
    buffer.data[0] = 'Q';
    lock->write(buffer.data, 1);
   }
@@ -142,6 +140,12 @@ namespace joedb
  Server_Client::~Server_Client()
  ////////////////////////////////////////////////////////////////////////////
  {
-  try {disconnect();} catch (...) {}
+  try
+  {
+   disconnect();
+  }
+  catch (...)
+  {
+  }
  }
 }

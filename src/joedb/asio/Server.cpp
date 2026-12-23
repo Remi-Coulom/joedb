@@ -21,8 +21,7 @@ namespace joedb::asio
   }
  }
 
- Server::Session::Session
- (
+ Server::Session::Session(
   Server &server,
   boost::asio::local::stream_protocol::socket &&socket
  ):
@@ -35,15 +34,13 @@ namespace joedb::asio
    log("start");
  }
 
- boost::asio::awaitable<size_t> Server::Session::read_buffer
- (
+ boost::asio::awaitable<size_t> Server::Session::read_buffer(
   const size_t offset,
   const size_t size
  )
  {
   boost::system::error_code error;
-  const size_t result = co_await boost::asio::async_read
-  (
+  const size_t result = co_await boost::asio::async_read(
    socket,
    boost::asio::buffer(buffer.data + offset, size),
    boost::asio::redirect_error(boost::asio::use_awaitable, error)
@@ -59,8 +56,7 @@ namespace joedb::asio
  boost::asio::awaitable<void> Server::Session::write_buffer()
  {
   boost::system::error_code error;
-  co_await boost::asio::async_write
-  (
+  co_await boost::asio::async_write(
    socket,
    boost::asio::buffer(buffer.data, buffer.index),
    boost::asio::redirect_error(boost::asio::use_awaitable, error)
@@ -87,29 +83,25 @@ namespace joedb::asio
  void Server::fail(std::exception_ptr error)
  {
   std::call_once(first_failure, [this, error]()
-  {
+                 {
    failure = error;
-   thread_pool.stop();
-  });
+   thread_pool.stop(); });
  }
 
  boost::asio::awaitable<void> Server::listener()
  {
   while (true)
   {
-   auto session = new_session
-   (
+   auto session = new_session(
     co_await acceptor.async_accept(boost::asio::use_awaitable)
    );
 
-   auto* const session_ptr = session.get();
+   auto *const session_ptr = session.get();
 
-   boost::asio::co_spawn
-   (
+   boost::asio::co_spawn(
     session_ptr->strand,
     session_ptr->run(),
-    [ending_session = std::move(session), this]
-    (
+    [ending_session = std::move(session), this](
      std::exception_ptr exception_ptr
     )
     {
@@ -145,8 +137,7 @@ namespace joedb::asio
   }
  }
 
- Server::Server
- (
+ Server::Server(
   Logger &logger,
   int log_level,
   int thread_count,
@@ -165,8 +156,7 @@ namespace joedb::asio
   if (log_level > 0)
    log("start, thread_count = " + std::to_string(thread_count));
 
-  interrupt_signals.async_wait
-  (
+  interrupt_signals.async_wait(
    [this](const boost::system::error_code &error, int signal)
    {
     if (!error)
@@ -183,11 +173,10 @@ namespace joedb::asio
    }
   );
  }
- 
+
  void Server::start()
  {
-  boost::asio::co_spawn
-  (
+  boost::asio::co_spawn(
    thread_pool,
    listener(),
    [this](std::exception_ptr error)

@@ -7,10 +7,10 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  introspection_h::introspection_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options,
-  const std::pair<Table_Id, std::string> &table
- ):
+  (
+   const Compiler_Options &options,
+   const std::pair<Table_Id, std::string> &table
+  ):
   Generator("tables", table.second + "_introspection.h", options),
   table(table)
  {

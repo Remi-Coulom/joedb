@@ -20,8 +20,7 @@ namespace joedb
 
    int64_t push(int64_t until, Unlock_Action unlock_action)
    {
-    connection_checkpoint = connection.push
-    (
+    connection_checkpoint = connection.push(
      journal,
      connection_checkpoint,
      until,
@@ -48,11 +47,11 @@ namespace joedb
    //////////////////////////////////////////////////////////////////////////
    Client
    //////////////////////////////////////////////////////////////////////////
-   (
-    Readonly_Journal &journal,
-    Connection &connection,
-    Content_Check content_check
-   ):
+    (
+     Readonly_Journal &journal,
+     Connection &connection,
+     Content_Check content_check
+    ):
     journal(journal),
     connection(connection),
     connection_checkpoint(connection.handshake(journal, content_check))
@@ -96,8 +95,7 @@ namespace joedb
 
    virtual int64_t push_if_ahead(int64_t until = INT64_MAX) = 0;
 
-   virtual int64_t pull
-   (
+   virtual int64_t pull(
     std::chrono::milliseconds wait = std::chrono::milliseconds(0)
    ) = 0;
 

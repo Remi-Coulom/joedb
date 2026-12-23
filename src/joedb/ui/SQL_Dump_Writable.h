@@ -24,8 +24,7 @@ namespace joedb
    void write_where(Record_Id record_id);
 
   public:
-   SQL_Writable
-   (
+   SQL_Writable(
     std::ostream &out,
     const Database_Schema &schema,
     const Abstract_File *blob_reader = nullptr
@@ -33,9 +32,10 @@ namespace joedb
     out(out),
     schema(schema),
     blob_reader(blob_reader)
-   {}
+   {
+   }
 
-   const char *get_name() const {return "sql";}
+   const char *get_name() const { return "sql"; }
 
    void start_writing(int64_t position) override;
    void end_writing(int64_t position) override;
@@ -43,15 +43,13 @@ namespace joedb
    void create_table(const std::string &name) override;
    void drop_table(Table_Id table_id) override;
    void rename_table(Table_Id table_id, const std::string &name) override;
-   void add_field
-   (
+   void add_field(
     Table_Id table_id,
     const std::string &name,
     Type type
    ) override;
    void drop_field(Table_Id table_id, Field_Id field_id) override;
-   void rename_field
-   (
+   void rename_field(
     Table_Id table_id,
     Field_Id field_id,
     const std::string &name
@@ -63,12 +61,12 @@ namespace joedb
    void insert_into(Table_Id table_id, Record_Id record_id) override;
    void delete_from(Table_Id table_id, Record_Id record_id) override;
 
-   #define TYPE_MACRO(type, return_type, type_id, R, W)\
+#define TYPE_MACRO(type, return_type, type_id, R, W)\
    void update_##type_id(Table_Id table_id,\
                          Record_Id record_id,\
                          Field_Id field_id,\
                          return_type value) override;
-   #include "joedb/TYPE_MACRO.h"
+#include "joedb/TYPE_MACRO.h"
 
    ~SQL_Writable();
  };
@@ -80,8 +78,7 @@ namespace joedb
    SQL_Writable interpreter_writable;
 
   public:
-   SQL_Dump_Writable_Parent
-   (
+   SQL_Dump_Writable_Parent(
     std::ostream &out,
     const Abstract_File *blob_reader = nullptr
    ):
@@ -90,13 +87,11 @@ namespace joedb
    }
  };
 
- class SQL_Dump_Writable:
-  public SQL_Dump_Writable_Parent,
-  public Multiplexer
+ class SQL_Dump_Writable: public SQL_Dump_Writable_Parent,
+                          public Multiplexer
  {
   public:
-   SQL_Dump_Writable
-   (
+   SQL_Dump_Writable(
     std::ostream &out,
     const Abstract_File *blob_reader = nullptr
    ):

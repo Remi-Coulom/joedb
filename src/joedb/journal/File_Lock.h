@@ -8,7 +8,11 @@ namespace joedb
  class File_Head_Lock
  {
   public:
-   enum class Mode {shared, exclusive};
+   enum class Mode
+   {
+    shared,
+    exclusive
+   };
 
   private:
    Abstract_File &file;
@@ -47,7 +51,7 @@ namespace joedb
    File_Tail_Lock &operator=(const File_Tail_Lock &) = delete;
 
    /// Leave the file locked, transferring unlock responsibility to the caller.
-   void release() noexcept {file = nullptr;}
+   void release() noexcept { file = nullptr; }
 
    ~File_Tail_Lock()
    {

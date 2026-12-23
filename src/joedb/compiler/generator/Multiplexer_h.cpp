@@ -6,9 +6,9 @@ namespace joedb::generator
  ////////////////////////////////////////////////////////////////////////////
  Multiplexer_h::Multiplexer_h
  ////////////////////////////////////////////////////////////////////////////
- (
-  const Compiler_Options &options
- ):
+  (
+   const Compiler_Options &options
+  ):
   Generator(".", "Multiplexer.h", options)
  {
  }
@@ -28,7 +28,6 @@ namespace joedb::generator
 #include "joedb/Selective_Writable.h"
 
 )RRR";
-
 
   namespace_open(out, options.get_name_space());
 
