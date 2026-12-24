@@ -3,6 +3,8 @@
 
 #include "joedb/concurrency/Connection.h"
 
+#include <algorithm>
+
 namespace joedb
 {
  /// Handle concurrent access to a file with a joedb::Connection
@@ -33,7 +35,13 @@ namespace joedb
     return push(journal.get_checkpoint(), unlock_action);
    }
 
-   int64_t push_if_ahead(int64_t until, Unlock_Action unlock_action);
+   int64_t push_if_ahead(int64_t until, Unlock_Action unlock_action)
+   {
+    until = std::min(until, journal.get_checkpoint());
+    if (until > connection_checkpoint)
+     return push(until, unlock_action);
+    return connection_checkpoint;
+   }
 
   public:
    //////////////////////////////////////////////////////////////////////////

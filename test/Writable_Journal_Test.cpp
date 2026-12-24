@@ -9,7 +9,6 @@
 
 #include "gtest/gtest.h"
 
-#include <algorithm>
 #include <fstream>
 #include <array>
 #include <cstring>
