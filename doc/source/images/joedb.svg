@@ -108,6 +108,7 @@
 
  <line class="joedb-arrow" x1="141.5" y1="170" x2="273" y2="170" marker-end="url(#joedb-arrowhead)"/>
  <line class="joedb-arrow" x1="141.5" y1="100" x2="141.5" y2="140" marker-end="url(#joedb-arrowhead)"/>
+ <line class="joedb-arrow" x1="141.5" y1="238" x2="141.5" y2="200" marker-end="url(#joedb-arrowhead)"/>
  <line class="execute-arrow" x1="433.5" y1="100" x2="433.5" y2="147" marker-end="url(#execute-arrowhead)"/>
  <line class="execute-arrow" x1="354.25" y1="183" x2="354.25" y2="202" marker-end="url(#execute-arrowhead)"/>
  <line class="execute-arrow" x1="513.75" y1="183" x2="513.75" y2="202" marker-end="url(#execute-arrowhead)"/>
@@ -145,6 +146,16 @@
  <g transform="translate(283,170)">
   <rect class="header-block header" x="0" y="-13" width="301" height="26"/>
   <text x="155" y="0" class="header">Generated Code</text>
+ </g>
+
+ <g transform="translate(16,238)">
+  <rect class="header-block header" x="0" y="-26" width="251" height="26"/>
+  <text x="125" y="-13" class="header">Compiler Directives</text>
+  <rect class="code-block code" x="0" y="0" width="251" height="46"/>
+  <text x="0.6em" y="0" class="code">
+   <tspan x="0.6em" dy="1.2em" class="keyword">namespace</tspan><tspan class="table"> tutorial</tspan>
+   <tspan x="0.6em" dy="1.2em" class="keyword">create_unique_index</tspan><tspan class="type"> city_by_name</tspan><tspan class="table"> city</tspan><tspan class="field"> name</tspan>
+  </text>
  </g>
 
  <g transform="translate(283,238)">
