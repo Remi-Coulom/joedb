@@ -183,7 +183,7 @@ namespace joedb
  void Posix_File::barriersync()
  /////////////////////////////////////////////////////////////////////////////
  {
-  if (::fcntl(fd, F_BARRIERFSYNC) == -1)
+  if (::fcntl(posix_fd.get_fd(), F_BARRIERFSYNC) == -1)
    throw_last_error("barriersync");
   ensure_created_durably();
  }
