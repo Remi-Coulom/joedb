@@ -72,6 +72,9 @@ namespace joedb
 #if _POSIX_SYNCHRONIZED_IO > 0
    void datasync() override;
 #endif
+#ifdef __APPLE__
+   void barriersync() override;
+#endif
 
    void shared_lock(int64_t start, int64_t size) override;
    void exclusive_lock(int64_t start, int64_t size) override;

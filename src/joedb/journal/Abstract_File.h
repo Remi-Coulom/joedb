@@ -64,6 +64,9 @@ namespace joedb
    /// Write data durably (no file-size change)
    virtual void datasync() { sync(); }
 
+   /// Write barrier
+   virtual void barriersync() { sync(); }
+
    /// Lock a range of bytes for reading (prevents writes, not reads)
    virtual void shared_lock(int64_t start, int64_t size) {}
 

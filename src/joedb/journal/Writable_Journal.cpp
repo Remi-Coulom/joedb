@@ -143,7 +143,7 @@ namespace joedb
    offset
   );
 
-  file.sync();
+  file.barriersync();
 
   file.pwrite(
    reinterpret_cast<const char *>(&position),
