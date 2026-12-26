@@ -42,6 +42,7 @@ namespace joedb
    int lock(int command, short type, int64_t start, int64_t size);
    bool try_exclusive_lock(int64_t start, int64_t size);
    void throw_last_error(const char *action) const;
+   void ensure_created_durably();
 
   public:
    static constexpr bool lockable = true;
