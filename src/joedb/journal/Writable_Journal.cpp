@@ -7,6 +7,17 @@
 namespace joedb
 {
  /////////////////////////////////////////////////////////////////////////////
+ void Writable_Journal::write_checkpoint(size_t index, int64_t position)
+ /////////////////////////////////////////////////////////////////////////////
+ {
+  file.pwrite(
+   reinterpret_cast<const char *>(&position),
+   sizeof(position),
+   int64_t(sizeof(position)) * int64_t(index)
+  );
+ }
+
+ /////////////////////////////////////////////////////////////////////////////
  Writable_Journal::Writable_Journal(Journal_Construction_Lock &lock):
  /////////////////////////////////////////////////////////////////////////////
   Readonly_Journal(lock.set_for_writable_journal())
@@ -36,20 +47,33 @@ namespace joedb
     );
    }
 
+   // Paranoid code to ensure safety even when write_checkpoint is not atomic
+   {
+    const auto &pos = lock.header.checkpoint;
+    const size_t first = 2 * (hard_index ^ 1);
+
+    if (pos[first] != pos[first + 1] && pos[first] >= 0 && pos[first + 1] >= 0)
+    {
+     // Even a torn write of zero can only decrease a nonnegative value.
+     // Clear the smaller copy first so a crash cannot create a matching pair.
+     if (pos[first] < pos[first + 1])
+     {
+      write_checkpoint(first, 0);
+      file.datasync();
+     }
+
+     write_checkpoint(first + 1, 0);
+     file.datasync();
+    }
+   }
+
    // If we have a soft checkpoint that is bigger than file size,
    // it must not become valid by appending uncheckpointed data to the file.
    for (size_t i = 0; i < lock.header.checkpoint.size(); ++i)
    {
     if (neg(lock.header.checkpoint[i]) > lock.size)
     {
-     const int64_t fixed = neg(checkpoint_position);
-
-     file.pwrite(
-      reinterpret_cast<const char *>(&fixed),
-      sizeof(fixed),
-      int64_t(sizeof(fixed)) * i
-     );
-
+     write_checkpoint(i, neg(checkpoint_position));
      file.datasync();
     }
    }
@@ -111,13 +135,7 @@ namespace joedb
   File_Head_Lock lock(file, File_Head_Lock::Mode::exclusive);
 
   const int next_soft_index = soft_index ^ 1;
-  const int64_t soft = neg(position);
-
-  file.pwrite(
-   reinterpret_cast<const char *>(&soft),
-   sizeof(soft),
-   int64_t(sizeof(soft)) * (2 * (hard_index ^ 1) + next_soft_index)
-  );
+  write_checkpoint(2 * (hard_index ^ 1) + next_soft_index, neg(position));
 
   soft_index = next_soft_index;
   checkpoint_position = position;
@@ -135,22 +153,11 @@ namespace joedb
   File_Head_Lock lock(file, File_Head_Lock::Mode::exclusive);
 
   const int next_hard_index = hard_index ^ 1;
-  const int64_t offset = int64_t(sizeof(position)) * (2 * next_hard_index);
+  const size_t first = 2 * next_hard_index;
 
-  file.pwrite(
-   reinterpret_cast<const char *>(&position),
-   sizeof(position),
-   offset
-  );
-
+  write_checkpoint(first, position);
   file.barriersync();
-
-  file.pwrite(
-   reinterpret_cast<const char *>(&position),
-   sizeof(position),
-   offset + int64_t(sizeof(position))
-  );
-
+  write_checkpoint(first + 1, position);
   file.datasync();
 
   hard_index = next_hard_index;

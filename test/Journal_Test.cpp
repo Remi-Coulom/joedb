@@ -321,6 +321,70 @@ namespace joedb
  }
 
  ////////////////////////////////////////////////////////////////////////////
+ TEST(Journal, torn_second_hard_checkpoint)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  Memory_File file;
+  Header header;
+  header.version = Readonly_Journal::format_version;
+  header.signature = Header::joedb;
+  header.checkpoint = {0x180, 0x180, 0x3ff, 0x300};
+  file.pwrite(reinterpret_cast<const char *>(&header), Header::size, 0);
+  file.resize(0x3ff);
+
+  Writable_Journal journal(Journal_Construction_Lock(file, Recovery::overwrite));
+  EXPECT_EQ(journal.get_hard_checkpoint(), 0x180);
+  file.full_pread(reinterpret_cast<char *>(&header), Header::size, 0);
+  EXPECT_EQ(header.checkpoint[0], 0x180);
+  EXPECT_EQ(header.checkpoint[1], 0x180);
+  EXPECT_EQ(header.checkpoint[2], 0x3ff);
+  EXPECT_EQ(header.checkpoint[3], 0);
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
+ TEST(Journal, interrupted_hard_checkpoint_repair)
+ ////////////////////////////////////////////////////////////////////////////
+ {
+  struct File: Memory_File
+  {
+   int sync_count = 0;
+   int stop_after = 0;
+
+   void datasync() override
+   {
+    if (++sync_count == stop_after)
+     throw Exception("interrupted repair");
+   }
+  };
+
+  for (size_t first: {0u, 2u})
+  {
+   File file;
+   Header header;
+   header.version = Readonly_Journal::format_version;
+   header.signature = Header::joedb;
+   header.checkpoint.fill(Header::size);
+   header.checkpoint[first] = 0x100;
+   header.checkpoint[first + 1] = 0x1ff;
+   file.pwrite(reinterpret_cast<const char *>(&header), Header::size, 0);
+
+   file.stop_after = 1;
+   EXPECT_THROW(Writable_Journal interrupted(file), Exception);
+   file.full_pread(reinterpret_cast<char *>(&header), Header::size, 0);
+   EXPECT_EQ(header.checkpoint[first], 0);
+   EXPECT_EQ(header.checkpoint[first + 1], 0x1ff);
+
+   // Simulate a torn second clear, then restart recovery.
+   header.checkpoint[first + 1] = 0x100;
+   file.pwrite(reinterpret_cast<const char *>(&header), Header::size, 0);
+   Writable_Journal recovered(file);
+   EXPECT_EQ(recovered.get_hard_checkpoint(), int64_t(Header::size));
+   file.full_pread(reinterpret_cast<char *>(&header), Header::size, 0);
+   EXPECT_EQ(header.checkpoint[first + 1], 0);
+  }
+ }
+
+ ////////////////////////////////////////////////////////////////////////////
  TEST(Journal, checkpoint)
  ////////////////////////////////////////////////////////////////////////////
  {

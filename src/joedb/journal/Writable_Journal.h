@@ -11,6 +11,8 @@ namespace joedb
  class Writable_Journal: public Readonly_Journal, public Writable
  {
   private:
+   void write_checkpoint(size_t index, int64_t position);
+
    void generic_update(
     Table_Id table_id,
     Record_Id record_id,
