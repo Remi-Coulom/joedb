@@ -73,7 +73,7 @@ namespace joedb
    {
     if (neg(lock.header.checkpoint[i]) > lock.size)
     {
-     write_checkpoint(i, neg(checkpoint_position));
+     write_checkpoint(i, -1);
      file.datasync();
     }
    }
