@@ -94,10 +94,10 @@ namespace joedb
     if (use_timestamp)
      get_writable_journal().timestamp(std::time(nullptr));
 
-    get_writable_journal().soft_checkpoint();
-
     if (use_hard_checkpoint)
      get_writable_journal().hard_checkpoint();
+    else
+     get_writable_journal().soft_checkpoint();
    }
 
    Tail_Exclusive_Lock get_tail_lock()

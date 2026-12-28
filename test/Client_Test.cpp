@@ -3,6 +3,7 @@
 #include "joedb/concurrency/Writable_Journal_Client.h"
 #include "joedb/concurrency/File_Connection.h"
 #include "joedb/journal/Memory_File.h"
+#include "joedb/journal/Readonly_Memory_File.h"
 
 #include "Shared_Memory_File.h"
 
@@ -59,6 +60,28 @@ namespace joedb
    EXPECT_THROW(writer.write(tail, 1), Exception);
   }
   lock.checkpoint_and_push_unlock();
+ }
+
+ TEST(Client, hard_transaction_never_publishes_soft_checkpoint)
+ {
+  struct File: Memory_File
+  {
+   void unlock(int64_t start, int64_t) noexcept override
+   {
+    // A reader can see the header as soon as the head lock is released.
+    if (start == 0)
+    {
+     Readonly_Memory_File view(get_data());
+     Readonly_Journal reader(view);
+     EXPECT_EQ(reader.get_checkpoint(), reader.get_hard_checkpoint());
+    }
+   }
+  } file;
+
+  Writable_Journal_Client client(file);
+  client.set_hard_checkpoint(true);
+  client.transaction([](Writable_Journal &journal) {journal.comment("hard");});
+  EXPECT_EQ(Readonly_Journal(file).get_hard_checkpoint(), file.get_size());
  }
 
  TEST(Client, transaction_writes_enabled_markers_and_syncs)
