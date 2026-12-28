@@ -1,5 +1,7 @@
-Proof of hard checkpoint correctness
-====================================
+Correctness Proofs
+==================
+
+.. note:: This document was produced by GPT-6.3 Astra Light.
 
 This page proves crash safety for :doc:`checkpoints` in hard mode and then
 extends the result to :doc:`concurrency`. The proof models joedb commit ``1c7eb806``, specifically
@@ -244,7 +246,7 @@ value. The single check returns ``unsat``. The sign bit stays clear,
 and an interrupted write of zero cannot increase the old value.
 
 .. literalinclude:: proof/tearing.smt2
-   :language: text
+   :language: scheme
 
 Recovery and commit
 ~~~~~~~~~~~~~~~~~~~
@@ -258,7 +260,7 @@ byte of the second copy changed. Without repair, the next transaction
 ending at 768 can produce (768,768) before its data is durable.
 
 .. literalinclude:: proof/hard_checkpoint.smt2
-   :language: text
+   :language: scheme
 
 Concurrent access
 ~~~~~~~~~~~~~~~~~
@@ -269,4 +271,4 @@ safety result above. The last two return ``sat`` for a writer acting on a
 stale checkpoint and for the previous client's premature soft publication.
 
 .. literalinclude:: proof/concurrency.smt2
-   :language: text
+   :language: scheme
