@@ -7,6 +7,7 @@ Reference
    api_reference
    file_format
    network_protocol
+   proof
    tools
    testing
    logging
