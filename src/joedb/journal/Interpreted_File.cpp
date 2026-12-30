@@ -32,6 +32,7 @@ namespace joedb
   interpreter_writable(ios, db),
   writing_multiplexer{interpreter_writable, db}
  {
+  ios.exceptions(std::ios::badbit);
   interpreter.set_echo(false);
   interpreter.set_rethrow(true);
   read_data();

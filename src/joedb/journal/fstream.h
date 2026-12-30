@@ -35,6 +35,7 @@ namespace joedb
     fstream_Parent(file_name, mode),
     std::iostream(&(detail::fstream_Parent::buf))
    {
+    std::iostream::exceptions(std::ios::badbit);
    }
 
    fstream(const std::string &file_name, Open_Mode mode):
@@ -51,6 +52,7 @@ namespace joedb
     fstream_Parent(file_name, mode),
     std::istream(&(detail::fstream_Parent::buf))
    {
+    std::istream::exceptions(std::ios::badbit);
    }
 
    ifstream(const std::string &file_name, Open_Mode mode = Open_Mode::read_existing):
@@ -67,6 +69,7 @@ namespace joedb
     fstream_Parent(file_name, mode),
     std::ostream(&(detail::fstream_Parent::buf))
    {
+    std::ostream::exceptions(std::ios::badbit);
    }
 
    ofstream(const std::string &file_name, Open_Mode mode):

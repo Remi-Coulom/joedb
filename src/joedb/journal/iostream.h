@@ -15,6 +15,7 @@ namespace joedb
     filebuf(file),
     std::iostream(static_cast<std::streambuf *>(this))
    {
+    std::iostream::exceptions(std::ios::badbit);
    }
  };
 
